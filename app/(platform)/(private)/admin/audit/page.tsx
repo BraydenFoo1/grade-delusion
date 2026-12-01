@@ -12,6 +12,8 @@ const GROUPS = [
   { key: "all", label: "Everything" },
   { key: "moderation", label: "Moderation" },
   { key: "user.role", label: "Role changes" },
+  { key: "user.created_by_admin", label: "Accounts created by admin" },
+  { key: "user.email_manually_verified", label: "Manual e-mail verifications" },
   { key: "settings", label: "Settings" },
   { key: "account", label: "Account deletions" },
   { key: "retention", label: "Retention" },

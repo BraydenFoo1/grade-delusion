@@ -1,10 +1,12 @@
 "use server";
 
 import { run } from "@/lib/actions/run";
+import { getAuth } from "@/lib/auth";
 import type { ActionResult } from "@/lib/platform/errors";
 import { moderateComment } from "@/lib/services/comments";
 import { moderatePost } from "@/lib/services/posts";
 import { resolveReport } from "@/lib/services/reports";
+import { adminCreateUser, adminVerifyUserEmail } from "@/lib/services/admin-users";
 import { updateSettings } from "@/lib/services/settings";
 import { restoreUser, setUserRole, suspendUser } from "@/lib/services/users";
 
@@ -51,4 +53,14 @@ export async function updateSettingsAction(input: unknown): Promise<ActionResult
     await updateSettings(db, actor, input);
   });
   return res;
+}
+
+/** Admin only. The role is never read from the input: new accounts are always ordinary users. */
+export async function createUserAction(input: unknown): Promise<ActionResult<{ id: string }>> {
+  return run("admin", async ({ db, actor }) => adminCreateUser(db, await getAuth(), actor, input));
+}
+
+/** Admin only. Authorisation, input validation and the target's eligibility are all decided on the server. */
+export async function verifyUserEmailAction(input: unknown): Promise<ActionResult> {
+  return run("admin", async ({ db, actor }) => adminVerifyUserEmail(db, actor, input));
 }

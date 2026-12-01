@@ -35,6 +35,12 @@ moderator or an admin has to).
 - **Moderators** (admin): who has access.
 - **Audit log** (admin): moderation decisions, role changes, settings changes, account deletions and retention runs,
   with filters. The database itself refuses edits and deletes to this table.
+- **Reconciliation** (admin, read-only): accounts still on an admin-issued temporary password that have no `user.created_by_admin`
+  audit entry, for manual investigation. It never changes, deletes, disables or verifies anything. Limits: accounts whose
+  member already changed their password can't be recognised any more, and accounts under 10 minutes old are skipped.
+- **Manual e-mail verification** (admin): the reason is chosen from a fixed list (an optional short note exists only for "Other",
+  with no e-mail addresses, links or numbers). Don't enter passwords, identity documents or other personal details. The audit
+  log stores the category, not free text.
 - **Settings** (admin): see below.
 
 ## Platform settings

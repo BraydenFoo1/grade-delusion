@@ -93,7 +93,7 @@ function FlipCard({ card }: { card: (typeof cards)[number] }) {
 
 export default function WhatIs() {
   return (
-    <section id="what" aria-labelledby="what-title" className="relative overflow-hidden bg-paper py-24 sm:py-32">
+    <section id="what" aria-labelledby="what-title" className="relative overflow-hidden bg-paper py-16 sm:py-24">
       <span className="absolute right-[6%] top-20 z-10">
         <EggReveal id="sparkle" label="Shiny decoration" message="Congratulations. You clicked a decoration instead of studying.">
           <Sparkle className="size-12 text-sun" />
@@ -138,7 +138,7 @@ export default function WhatIs() {
           <Arrow className="h-12 w-20 rotate-[35deg]" />
         </Reveal>
 
-        <ul className="mt-6 grid gap-8 md:grid-cols-3 md:gap-6 lg:gap-10">
+        <ul className="mt-6 grid gap-8 md:grid-cols-3 md:gap-6 md:pb-10 lg:gap-10 md:[&>li:nth-child(2)]:translate-y-10 md:[&>li:nth-child(3)]:translate-y-4">
           {cards.map((c, i) => (
             <li key={c.label}>
               <Reveal delay={i * 120}>

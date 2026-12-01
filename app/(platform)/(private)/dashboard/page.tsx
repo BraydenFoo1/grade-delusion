@@ -80,7 +80,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
               Tell us the confident thing you said before the exam. A moderator will read it, then it goes live.
             </EmptyState>
           ) : (
-            <ul className="pf-card divide-y-2 divide-(--pf-line-soft) overflow-hidden">
+            <ul className="pf-card divide-y divide-(--pf-line-soft) overflow-hidden">
               {recent.items.slice(0, 4).map((p) => (
                 <li key={p.id} className="flex items-start gap-3 px-4 py-3.5">
                   <div className="min-w-0 flex-1">
@@ -110,7 +110,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
               Approvals and replies will show up here.
             </EmptyState>
           ) : (
-            <ul className="pf-card divide-y-2 divide-(--pf-line-soft) overflow-hidden">
+            <ul className="pf-card divide-y divide-(--pf-line-soft) overflow-hidden">
               {notes.rows.slice(0, 4).map((n) => (
                 <li key={n.id} className="px-4 py-3">
                   <p className={n.readAt ? "pf-muted [overflow-wrap:anywhere]" : "font-semibold [overflow-wrap:anywhere]"}>{n.message}</p>

@@ -28,6 +28,11 @@ export default defineConfig({
       GD_OUTBOX_DIR: E2E_OUTBOX,
       BETTER_AUTH_URL: E2E_BASE_URL,
       GD_RATE_LIMIT: "0",
+      // Replaces Google reCAPTCHA with a local checkbox so sign-up needs no external request. Only honoured with GD_LOCAL=1
+      // and no VERCEL variable (lib/env.ts captchaTestMode), so it cannot take effect on a deployment.
+      GD_CAPTCHA_TEST_MODE: "1",
+      RECAPTCHA_SECRET_KEY: "",
+      RECAPTCHA_SITE_KEY: "",
       PORT: String(E2E_PORT),
     },
   },

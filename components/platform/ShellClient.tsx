@@ -22,7 +22,7 @@ export function NavLinks({ items }: { items: NavItem[] }) {
           key={item.href}
           href={item.href}
           aria-current={isActive(pathname, item.href) ? "page" : undefined}
-          className="pf-chip border-transparent bg-transparent aria-[current=page]:border-(--pf-line)"
+          className="pf-chip"
         >
           {item.label}
         </Link>
@@ -37,7 +37,7 @@ export function BottomTabs({ items, unread }: { items: NavItem[]; unread: number
   return (
     <nav
       aria-label="Main"
-      className="fixed inset-x-0 bottom-0 z-40 border-t-2 border-(--pf-line) bg-(--pf-surface) pb-[env(safe-area-inset-bottom)] md:hidden"
+      className="fixed inset-x-0 bottom-0 z-40 border-t border-(--pf-line-soft) bg-(--pf-surface) pb-[env(safe-area-inset-bottom)] md:hidden"
     >
       <ul className="mx-auto grid max-w-md" style={{ gridTemplateColumns: `repeat(${items.length}, minmax(0, 1fr))` }}>
         {items.map((item) => {
@@ -53,7 +53,7 @@ export function BottomTabs({ items, unread }: { items: NavItem[]; unread: number
                 )}
               >
                 {item.primary ? (
-                  <span className="-mt-5 grid size-12 place-items-center rounded-full border-2 border-(--pf-ink) bg-(--sun) text-(--pf-ink) shadow-[3px_3px_0_var(--pf-shadow)]">
+                  <span className="-mt-5 grid size-12 place-items-center rounded-full border-2 border-(--pf-ink) bg-(--sun) text-(--pf-ink) shadow-[2px_2px_0_var(--pf-ink)]">
                     <Icon name={item.icon} size={24} />
                   </span>
                 ) : (
@@ -68,7 +68,7 @@ export function BottomTabs({ items, unread }: { items: NavItem[]; unread: number
                 )}
                 <span>{item.label}</span>
                 {item.href === "/notifications" && unread > 0 ? <span className="sr-only">, {unread} unread</span> : null}
-                {active && !item.primary ? <span aria-hidden className="absolute inset-x-5 top-0 h-[3px] rounded-b bg-(--hot)" /> : null}
+                {active && !item.primary ? <span aria-hidden className="absolute inset-x-5 top-0 h-[3px] rounded-b bg-(--sun)" /> : null}
               </Link>
             </li>
           );
@@ -195,7 +195,7 @@ export function AccountMenu({ name, role, staff }: { name: string; role: string;
           <p className="truncate font-bold">{name}</p>
           <p className="pf-muted text-sm capitalize">{role}</p>
         </div>
-        <hr className="pf-hair my-1 border-t-2" />
+        <hr className="pf-hair my-1 border-t" />
         <Link href="/dashboard" className={item}>
           <Icon name="home" size={18} /> Dashboard
         </Link>
@@ -213,7 +213,7 @@ export function AccountMenu({ name, role, staff }: { name: string; role: string;
             <Icon name="shield" size={18} /> Admin
           </Link>
         ) : null}
-        <hr className="pf-hair my-1 border-t-2" />
+        <hr className="pf-hair my-1 border-t" />
         <SignOutButton className={item}>
           <Icon name="logout" size={18} /> Sign out
         </SignOutButton>

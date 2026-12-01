@@ -74,7 +74,7 @@ export default function DelusionLevels() {
   };
 
   return (
-    <section id="levels" aria-labelledby="levels-title" className="relative overflow-hidden bg-ink py-24 text-paper sm:py-32">
+    <section id="levels" aria-labelledby="levels-title" className="cut-l relative overflow-hidden bg-ink py-16 text-paper sm:py-24">
       <Floating className="right-[5%] top-16 hidden md:block" dur={6}>
         <Star className="size-12 text-sun" />
       </Floating>

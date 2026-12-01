@@ -32,7 +32,7 @@ export default async function EditPostPage({ params }: { params: Promise<{ id: s
           </Link>
         </div>
       ) : (
-        <div className="pf-card pf-lift p-5 sm:p-7">
+        <div className="pf-card pf-feature p-5 sm:p-7">
           <PostComposer edit={{ id: post.id, body: post.body, category: post.category, wasLive: post.status === "approved" }} />
         </div>
       )}

@@ -11,6 +11,14 @@ export type Actor = {
   emailVerified: boolean;
   banned: boolean;
   banExpires: Date | null;
+  /** Admin-created account still on its temporary password. */
+  mustChangePassword?: boolean;
+  temporaryPasswordExpiresAt?: Date | null;
+  /**
+   * The person has not themselves confirmed they are 13+ and accepted the Terms and Privacy Policy (admin-created
+   * accounts start this way). Set from the stored timestamps by actorFromSessionUser; hand-built actors (tests) leave it unset.
+   */
+  consentPending?: boolean;
 };
 
 /** The Actor for a Better Auth `session.user` (role, ban and verification fields as stored). Unknown roles become "user". */
@@ -21,6 +29,10 @@ export function actorFromSessionUser(u: {
   emailVerified?: boolean | null;
   banned?: boolean | null;
   banExpires?: Date | string | null;
+  mustChangePassword?: boolean | null;
+  temporaryPasswordExpiresAt?: Date | string | null;
+  ageConfirmedAt?: Date | string | null;
+  termsAcceptedAt?: Date | string | null;
 }): Actor {
   return {
     id: u.id,
@@ -29,6 +41,10 @@ export function actorFromSessionUser(u: {
     emailVerified: Boolean(u.emailVerified),
     banned: Boolean(u.banned),
     banExpires: u.banExpires ? new Date(u.banExpires) : null,
+    mustChangePassword: Boolean(u.mustChangePassword),
+    temporaryPasswordExpiresAt: u.temporaryPasswordExpiresAt ? new Date(u.temporaryPasswordExpiresAt) : null,
+    // Fails closed: a missing field counts as not confirmed.
+    consentPending: !u.ageConfirmedAt || !u.termsAcceptedAt,
   };
 }
 
@@ -49,6 +65,50 @@ export function assertCanParticipate(actor: Actor, now = new Date()): void {
   if (!actor.emailVerified) {
     throw new AppError("UNVERIFIED", "Verify your e-mail address first.");
   }
+  assertPasswordCurrent(actor, now);
+  assertConsentGiven(actor);
+}
+
+/** True when an admin-issued temporary password is past its deadline. */
+export function isTemporaryPasswordExpired(actor: Pick<Actor, "mustChangePassword" | "temporaryPasswordExpiresAt">, now = new Date()): boolean {
+  return Boolean(actor.mustChangePassword && actor.temporaryPasswordExpiresAt && actor.temporaryPasswordExpiresAt.getTime() <= now.getTime());
+}
+
+/**
+ * Still on an admin-issued temporary password? Then nothing else may be done until it is replaced (Settings has the
+ * form). Applied to EVERY server-action level by actorOrThrow, not just the ones that publish.
+ */
+export function assertPasswordCurrent(actor: Pick<Actor, "mustChangePassword" | "temporaryPasswordExpiresAt">, now = new Date()): void {
+  if (isTemporaryPasswordExpired(actor, now)) {
+    throw new AppError("UNAUTHENTICATED", "Your temporary password has expired. Use “Forgot password” to choose a new one.");
+  }
+  if (actor.mustChangePassword) {
+    throw new AppError("FORBIDDEN", "Change your temporary password in Settings before you continue.");
+  }
+}
+
+/** The person must have confirmed their own age and accepted the Terms before doing anything else (see confirmConsent). */
+export function assertConsentGiven(actor: Pick<Actor, "consentPending">): void {
+  if (actor.consentPending) {
+    throw new AppError("FORBIDDEN", "Confirm your age and accept the Terms and Privacy Policy in Settings before you continue.");
+  }
+}
+
+export type ActionLevel = "user" | "participant" | "staff" | "admin" | "setup";
+
+/**
+ * The one rule every server action goes through (actorOrThrow). Order matters:
+ *  1. a temporary password must have been replaced and not expired, at EVERY level, so whoever chose that password
+ *     (the admin) can't act, or give consent, in someone else's name;
+ *  2. the person's own consent must be on record, at every level except "setup", which exists only so they can give it;
+ *  3. then the level's own requirements.
+ */
+export function assertActorForLevel(actor: Actor, level: ActionLevel, now = new Date()): void {
+  assertPasswordCurrent(actor, now);
+  if (level !== "setup") assertConsentGiven(actor);
+  if (level === "participant") assertCanParticipate(actor, now);
+  if (level === "staff") assertStaff(actor, now);
+  if (level === "admin") assertAdmin(actor, now);
 }
 
 export function assertStaff(actor: Actor, now = new Date()): void {

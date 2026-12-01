@@ -42,6 +42,7 @@ export async function signUp(page: Page, name: string, email: string, password =
   await page.getByLabel("Password", { exact: true }).fill(password);
   await page.getByLabel("I'm 13 or older.").check();
   await page.getByLabel(/I agree to the/).check();
+  await page.getByLabel(/I'm not a robot/).check(); // local test stand-in for reCAPTCHA (see playwright.config.ts)
   await page.getByRole("button", { name: "Create account" }).click();
   await expect(page).toHaveURL(/\/check-email/);
 }

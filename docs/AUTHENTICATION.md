@@ -25,7 +25,7 @@ Built on **Better Auth** (`lib/auth/create.ts`). Email + password only, e-mail v
 | Rate limits | Better Auth's limiter, stored in the database (shared across serverless instances): sign-in 10/min, reset and verification mail 5 per 10 min, etc. Application actions have their own limits (see `ADMIN.md` → Settings). |
 | Last admin | An admin can't change their own role or delete their account if they are the only admin. |
 | Telemetry | Off. |
-| `dash()` / `@better-auth/infra` | **Not installed.** (That plugin exposes full-database admin endpoints when an API key is set. Don't add it without a deliberate decision.) |
+| `dash()` / `@better-auth/infra` | Installed **only when `BETTER_AUTH_API_KEY` is set** (pinned `0.4.31`). The plugin registers ~90 `/dash/*` and `/events/*` routes, including `execute-adapter` (read/write any table), `impersonate-user`, `set-password`, `delete-user` and `export-users`, gated only by a JWT from Better Auth's servers, so they bypass our roles and audit log. Therefore an **allowlist** (`lib/auth/infra-surface.ts`) leaves exactly one route reachable, `GET /dash/validate` (ownership check); the route handler 404s everything else and the same paths are also in Better Auth's `disabledPaths`. `tests/auth/infra-dash.test.ts` enumerates every registered route. Don't widen the allowlist without reviewing what the route returns or changes. |
 
 ## Creating the first admin
 

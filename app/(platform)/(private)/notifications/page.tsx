@@ -26,7 +26,7 @@ export default async function NotificationsPage({ searchParams }: { searchParams
           You&apos;ll hear about it here when a moderator reviews your posts or someone comments on them.
         </EmptyState>
       ) : (
-        <ul className="pf-card divide-y-2 divide-(--pf-line-soft) overflow-hidden">
+        <ul className="pf-card divide-y divide-(--pf-line-soft) overflow-hidden">
           {result.rows.map((n) => {
             const target =
               n.postId && (n.type === "comment_on_post" || n.type === "reply_to_comment" || n.type === "post_approved")

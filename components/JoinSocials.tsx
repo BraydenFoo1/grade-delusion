@@ -13,7 +13,7 @@ const channels: { name: Brand; href: string; note: string; style: string; tilt: 
 
 export default function JoinSocials() {
   return (
-    <section id="socials" aria-labelledby="socials-title" className="dots relative overflow-hidden bg-sun py-24 sm:py-36">
+    <section id="socials" aria-labelledby="socials-title" className="cut-r dots relative overflow-hidden bg-sun py-16 sm:py-28">
       <Splash className="pointer-events-none absolute -right-24 -top-16 w-80 text-hot sm:w-[28rem]" />
       <Splash className="pointer-events-none absolute -bottom-40 -left-28 w-64 -rotate-90 text-volt sm:-bottom-24 sm:-left-20 sm:w-72" />
       <Floating className="left-[8%] top-24 hidden sm:block" dur={6}>

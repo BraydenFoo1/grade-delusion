@@ -7,13 +7,14 @@
 import { mkdirSync, rmSync } from "node:fs";
 import path from "node:path";
 import { eq } from "drizzle-orm";
-import { E2E_AUTH_DIR, E2E_OUTBOX, E2E_PASSWORD, E2E_USERS } from "../e2e/constants";
+import { E2E_AUTH_DIR, E2E_FIXTURES, E2E_OUTBOX, E2E_PASSWORD, E2E_USERS } from "../e2e/constants";
 import { createAuth } from "../lib/auth/create";
 import { openPglite } from "../lib/db/pglite";
 import { siteSetting, user } from "../lib/db/schema";
 import type { AppDb } from "../lib/db/types";
 import type { Actor } from "../lib/platform/actor";
 import { toRole } from "../lib/platform/constants";
+import { adminCreateUser } from "../lib/services/admin-users";
 import { createPost, moderatePost } from "../lib/services/posts";
 
 
@@ -47,6 +48,17 @@ async function main() {
     actors[u.key] = { id: row.id, name: row.name, role: toRole(row.role), emailVerified: true, banned: false, banExpires: null };
   }
 
+  // Accounts for e2e/admin-accounts.spec.ts. Unverified members and an unverified moderator come from the real sign-up
+  // (so they are genuine unverified accounts); the expired one goes through the real admin service, then its deadline
+  // is moved into the past (the only way to get an expired temporary password without waiting a week).
+  for (const f of [E2E_FIXTURES.pending, E2E_FIXTURES.pendingCancel, E2E_FIXTURES.pendingStaff]) {
+    await auth.api.signUpEmail({ body: { name: f.name, email: f.email, password: E2E_PASSWORD } });
+  }
+  await db.update(user).set({ role: "moderator" }).where(eq(user.email, E2E_FIXTURES.pendingStaff.email));
+  const x = E2E_FIXTURES.expiredTemp;
+  await adminCreateUser(app, auth, actors.admin, { email: x.email, name: x.name, password: x.password, bypassEmailVerification: true, confirmEmail: x.email });
+  await db.update(user).set({ temporaryPasswordExpiresAt: new Date(Date.now() - 60_000) }).where(eq(user.email, x.email));
+
   // No cooldowns, generous limits: the tests post, comment and report in quick succession.
   for (const [key, value] of Object.entries({ postCooldownSec: 0, commentCooldownSec: 0, dailyPostLimit: 50, dailyCommentLimit: 200, dailyReportLimit: 50 })) {
     await db.insert(siteSetting).values({ key, value });
@@ -70,7 +82,7 @@ async function main() {
     await moderatePost(app, actors.mod, { id, decision: "approve" });
   }
   await close();
-  console.log(`[e2e-seed] ready: ${E2E_USERS.length} accounts, ${seedPosts.length + 13} live posts in ${dir}`);
+  console.log(`[e2e-seed] ready: ${E2E_USERS.length} accounts (+ 4 fixtures), ${seedPosts.length + 13} live posts in ${dir}`);
 }
 
 main().catch((err) => {

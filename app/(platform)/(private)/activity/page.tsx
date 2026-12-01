@@ -21,7 +21,7 @@ export default async function ActivityPage() {
           Your posts, comments and reactions will be listed here.
         </EmptyState>
       ) : (
-        <ol className="pf-card divide-y-2 divide-(--pf-line-soft) overflow-hidden">
+        <ol className="pf-card divide-y divide-(--pf-line-soft) overflow-hidden">
           {items.map((a, i) => (
             <li key={`${a.kind}-${i}-${a.at.toISOString()}`} className="flex items-start gap-3 px-4 py-3.5">
               <span className="mt-0.5 grid size-8 shrink-0 place-items-center rounded-full border-2 border-(--pf-line-soft)">

@@ -78,7 +78,7 @@ export default function PostComposer({ edit }: { edit?: { id: string; body: stri
           maxLength={LIMITS.postMax}
           rows={7}
           placeholder="e.g. Everyone else didn't study either, so the teacher can't scold the whole class. Confirm plus chop."
-          className="pf-input"
+          className="pf-input pf-compose"
           {...describe(`${id}-body`, fieldError.body, true)}
         />
         <div className="mt-1.5 flex flex-wrap items-start justify-between gap-x-4">
@@ -95,7 +95,7 @@ export default function PostComposer({ edit }: { edit?: { id: string; body: stri
         <legend className="pf-label">Category</legend>
         <div className="flex flex-wrap gap-2">
           {CATEGORIES.map((c) => (
-            <label key={c.key} className="pf-chip cursor-pointer has-[:checked]:bg-(--pf-fg) has-[:checked]:text-(--pf-bg) has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-(--pf-focus)">
+            <label key={c.key} className="pf-choice">
               <input type="radio" name={`${id}-category`} value={c.key} checked={category === c.key} onChange={() => setCategory(c.key)} className="sr-only" />
               {c.label}
             </label>

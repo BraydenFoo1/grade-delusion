@@ -1,5 +1,6 @@
 import { toNextJsHandler } from "better-auth/next-js";
 import { getAuth } from "@/lib/auth";
+import { isBlockedInfraPath } from "@/lib/auth/infra-surface";
 import { isPublicBeta } from "@/lib/platform/mode";
 
 // Better Auth's HTTP API (sign-in, sign-out, verify-email, password reset…).
@@ -14,12 +15,16 @@ async function handlers() {
 // getAuth(), so it needs no database, secrets or e-mail configuration.
 const notFound = () => new Response(null, { status: 404, headers: { "Cache-Control": "no-store" } });
 
+// Better Auth Infrastructure (dash()) routes other than the ownership check are never reachable, whatever the JWT says.
+// Checked before getAuth(), so a blocked request never builds the auth instance or touches the database.
+const blocked = (request: Request) => isPublicBeta() || isBlockedInfraPath(new URL(request.url).pathname);
+
 export async function GET(request: Request) {
-  if (isPublicBeta()) return notFound();
+  if (blocked(request)) return notFound();
   return (await handlers()).GET(request);
 }
 
 export async function POST(request: Request) {
-  if (isPublicBeta()) return notFound();
+  if (blocked(request)) return notFound();
   return (await handlers()).POST(request);
 }

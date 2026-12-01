@@ -72,7 +72,7 @@ body {
     text-transform: uppercase;
     line-height: 0.9;
     letter-spacing: 0.005em;
-    font-size: clamp(2.6rem, 7.2vw, 5.75rem);
+    font-size: clamp(2.5rem, 6vw, 4.75rem);
     /* Even line lengths, so a last word like "YOU?" never sits alone. */
     text-wrap: balance;
   }
@@ -254,7 +254,7 @@ body {
     position: relative;
     height: 100%;
     transform-style: preserve-3d;
-    transition: transform 0.65s cubic-bezier(0.3, 1.35, 0.5, 1);
+    transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
   }
   .flip[data-flipped="true"] .flip-inner {
     transform: rotateY(180deg);
@@ -332,11 +332,11 @@ body {
   }
   .pop {
     opacity: 0;
-    animation: pop 0.55s cubic-bezier(0.2, 1.5, 0.4, 1) var(--d, 0ms) forwards;
+    animation: pop 0.55s cubic-bezier(0.22, 1, 0.36, 1) var(--d, 0ms) forwards;
   }
   .slam {
     opacity: 0;
-    animation: slam 0.45s cubic-bezier(0.3, 1.6, 0.5, 1) var(--d, 0ms) forwards;
+    animation: slam 0.45s cubic-bezier(0.22, 1, 0.36, 1) var(--d, 0ms) forwards;
   }
   .shake-once {
     animation: shake 0.5s ease-in-out 0.15s;
@@ -454,6 +454,15 @@ body {
   animation-play-state: paused !important;
 }
 
+/* Student/Parent switcher bar (components/StudentParentSwitcher.tsx): only pages that render it get the offset. */
+html:has([data-gd-topbar]) {
+  --gd-topbar: 2.75rem;
+  scroll-padding-top: 8.75rem;
+}
+html:has([data-gd-topbar]) body {
+  padding-top: var(--gd-topbar);
+}
+
 /* Long-form text on the legal pages and blog articles */
 @layer components {
   :is(.legal, .article) {
@@ -545,4 +554,31 @@ body {
   .egg-tail-left::before {
     left: 14px;
   }
+}
+
+/* ------------------------------------------------------------------
+   Slanted section joins (home page). Each band slices into the one above at a slight angle, alternating
+   direction, so the page reads as overlapping sheets rather than nine stacked stripes. Unlayered on purpose:
+   it must win over the sections' Tailwind padding utilities for the top edge. The cut eats into the previous
+   band's bottom padding, which is always taller than the cut.
+------------------------------------------------------------------- */
+.cut-l,
+.cut-r {
+  --cut: clamp(1.25rem, 3.4vw, 3.5rem);
+  --pad: 4rem;
+  position: relative;
+  margin-top: calc(var(--cut) * -1);
+  padding-top: calc(var(--pad) + var(--cut));
+}
+@media (min-width: 640px) {
+  .cut-l,
+  .cut-r {
+    --pad: 6rem;
+  }
+}
+.cut-l {
+  clip-path: polygon(0 var(--cut), 100% 0, 100% 100%, 0 100%);
+}
+.cut-r {
+  clip-path: polygon(0 0, 100% var(--cut), 100% 100%, 0 100%);
 }

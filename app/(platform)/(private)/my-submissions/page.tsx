@@ -46,19 +46,20 @@ export default async function MySubmissionsPage({ searchParams }: { searchParams
           {status ? "No posts with that status." : "Your posts show up here with their review status, so you always know what's happening."}
         </EmptyState>
       ) : (
-        <ul className="space-y-4">
+        <ul className="divide-y divide-(--pf-line-soft) border-y border-(--pf-line-soft)">
           {result.items.map((p) => (
-            <li key={p.id} className="pf-card p-5">
+            <li key={p.id} className="py-5">
               <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
                 <StatusBadge status={p.status} />
                 <span className="pf-muted text-sm">
                   {categoryLabel(p.category)} · <Time date={p.createdAt} />
                 </span>
               </div>
-              <p className="pf-prose mt-3 text-[1.0625rem]">{p.body}</p>
+              <p className="pf-post-text mt-3">{p.body}</p>
               {p.moderationNote && (p.status === "rejected" || p.status === "removed") ? (
-                <p className="pf-panel mt-3 px-3 py-2 text-[0.9375rem]">
-                  <b>Moderator note:</b> {p.moderationNote}
+                <p className="mt-3">
+                  <span className="sr-only">Moderator note: </span>
+                  <span className="pf-note [overflow-wrap:anywhere]">{p.moderationNote}</span>
                 </p>
               ) : null}
               {p.status === "approved" ? (

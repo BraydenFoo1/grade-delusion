@@ -125,7 +125,7 @@ export default function DelusionGenerator() {
     <section
       id="generator"
       aria-labelledby="generator-title"
-      className="relative overflow-hidden bg-hot py-24 sm:py-32"
+      className="cut-r relative overflow-hidden bg-hot py-16 sm:py-24"
     >
       <Splash className="pointer-events-none absolute -left-28 -top-20 w-60 text-sun sm:-left-24 sm:top-10 sm:w-96" />
       <Floating decorative={false} className="right-[8%] top-14 z-10" dur={5}>

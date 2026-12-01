@@ -28,9 +28,10 @@ export default async function QueuePage({ searchParams }: { searchParams: Promis
           New submissions appear here the moment members send them.
         </EmptyState>
       ) : (
-        <ul className="space-y-6">
+        <ul className="divide-y divide-(--pf-line-soft) border-y border-(--pf-line-soft)">
           {queue.items.map((p) => (
-            <li key={p.id} className="pf-card pf-lift p-5 sm:p-6">
+            <li key={p.id} className="grid gap-x-8 gap-y-4 py-6 lg:grid-cols-[minmax(0,1fr)_17rem]">
+              <div className="min-w-0">
               <p className="pf-muted flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
                 <Link href={`/admin/users/${p.author.id}`} className="pf-link">
                   {p.author.name}
@@ -39,9 +40,10 @@ export default async function QueuePage({ searchParams }: { searchParams: Promis
                 <Time date={p.createdAt} />
                 {p.editedAt ? <span>· resubmitted after an edit</span> : null}
               </p>
-              <p className="pf-prose mt-3 text-[1.1875rem]">{p.body}</p>
+              <p className="pf-post-text mt-3">{p.body}</p>
               {p.openReports > 0 ? <p className="pf-error-text mt-2 text-sm font-semibold">This post has {plural(p.openReports, "open report")}.</p> : null}
-              <div className="mt-5">
+              </div>
+              <div className="lg:pt-6">
                 <ReviewControls postId={p.id} version={p.editedAt ? new Date(p.editedAt).toISOString() : ""} ownPost={p.author.id === actor.id} isAdmin={isAdmin(actor.role)} />
               </div>
             </li>

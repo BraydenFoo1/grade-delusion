@@ -13,7 +13,7 @@ async function anonymous(browser: Browser) {
 
 const MEMBER_PAGES = ["/dashboard", "/submit", "/my-submissions", "/notifications", "/activity", "/settings"];
 const STAFF_PAGES = ["/admin", "/admin/queue", "/admin/reports", "/admin/posts", "/admin/comments", "/admin/users"];
-const ADMIN_ONLY_PAGES = ["/admin/moderators", "/admin/audit", "/admin/settings"];
+const ADMIN_ONLY_PAGES = ["/admin/moderators", "/admin/audit", "/admin/reconciliation", "/admin/settings"];
 
 test.describe("who can open what", () => {
   test("signed-out visitors are sent to sign in (and back afterwards)", async ({ browser }) => {

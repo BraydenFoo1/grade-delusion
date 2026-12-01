@@ -134,7 +134,7 @@ export default function PrivacyPage() {
       </p>
       <p>
         <strong>Service providers.</strong> We use Vercel to host the website, Neon to host our database and Resend to
-        send e-mail such as confirmation and password-reset links. They process data for us under their own security
+        send e-mail such as confirmation and password-reset links, and Google reCAPTCHA to help prevent automated sign-ups (see section 4). They process data for us under their own security
         commitments, and may store it outside Singapore (see section 8).
       </p>
 
@@ -151,10 +151,25 @@ export default function PrivacyPage() {
           <strong>A saved theme choice</strong> (light or dark) in your browser&apos;s local storage, only if you use
           the theme button.
         </li>
+        <li>
+          <strong>Robot check (sign-up page only).</strong> When you create an account, we use Google reCAPTCHA to tell
+          people from automated bots. It loads a script from Google, may set or read cookies and similar identifiers,
+          and collects information about your device and how you interact with the page (such as your IP address,
+          browser details and mouse or touch activity) so Google can assess whether you are human. It is not loaded on
+          other pages. Google processes this under its own{" "}
+          <a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer">
+            Privacy Policy
+          </a>{" "}
+          and{" "}
+          <a href="https://policies.google.com/terms" target="_blank" rel="noopener noreferrer">
+            Terms
+          </a>
+          , and may process it outside Singapore.
+        </li>
       </ul>
       <p>
-        We don&apos;t use analytics, advertising pixels or any other tracking technology. Our fonts are served from our
-        own website, so your browser doesn&apos;t contact Google or any other third party to load them. If we ever add
+        Apart from the reCAPTCHA check on the sign-up page, we don&apos;t use analytics, advertising pixels or other
+        tracking technology, and our fonts are served from our own website. If we ever add
         analytics or anything else that uses cookies, we will update this policy first and ask for your consent where
         required.
       </p>
@@ -216,7 +231,7 @@ export default function PrivacyPage() {
       <h2 id="sharing">8. Who we share data with</h2>
       <p>
         We don&apos;t sell, rent or trade personal data. We only share it with service providers that help us run Grade
-        Delusion™, such as our email and hosting providers, or when the law requires us to.
+        Delusion™, such as our email and hosting providers and Google reCAPTCHA (which helps us prevent automated sign-ups), or when the law requires us to.
       </p>
       <p>
         Some of these providers may store data outside Singapore. When that happens, we make sure the data receives a

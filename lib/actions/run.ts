@@ -3,16 +3,17 @@ import "server-only";
 import { actorOrThrow } from "../auth/session";
 import { getDb } from "../db/client";
 import type { AppDb } from "../db/types";
-import type { Actor } from "../platform/actor";
+import type { ActionLevel, Actor } from "../platform/actor";
 import { type ActionResult, AppError, fail, ok } from "../platform/errors";
 import { isPublicBeta } from "../platform/mode";
 
-type Level = "user" | "participant" | "staff" | "admin";
+type Level = ActionLevel;
 
 /**
  * Run a server action body as the signed-in user.
  *  - "user": any signed-in account (e.g. deleting your own content, reading notifications)
  *  - "participant": verified and not suspended (anything that publishes)
+ *  - "setup": signed in with their own password, but consent not yet given: only for confirming consent itself
  *  - "staff" / "admin": checked again here, on the server, for every single call
  * Expected failures become `{ ok: false }` with a safe message; anything unexpected is logged and
  * returned as a generic error so internals never reach the browser.
