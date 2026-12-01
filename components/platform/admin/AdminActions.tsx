@@ -40,7 +40,7 @@ function NoteField({ value, onChange, label = "Note to the author (optional)", r
       {reasons ? (
         <div className="flex flex-wrap gap-2" role="group" aria-label="Quick reasons">
           {QUICK_REASONS.map((r) => (
-            <button key={r} type="button" className="pf-chip !min-h-8 !py-0 text-[0.8125rem]" aria-pressed={value === r} onClick={() => onChange(value === r ? "" : r)}>
+            <button key={r} type="button" className="pf-choice !min-h-8 !py-0 text-[0.8125rem]" aria-pressed={value === r} onClick={() => onChange(value === r ? "" : r)}>
               {r}
             </button>
           ))}
@@ -318,7 +318,7 @@ export function UserModerationPanel({ userId, suspended, canAct }: { userId: str
         <legend className="pf-label">Action</legend>
         <div className="flex flex-wrap gap-2">
           {(["suspend", "ban"] as const).map((m) => (
-            <label key={m} className="pf-chip cursor-pointer has-[:checked]:bg-(--pf-fg) has-[:checked]:text-(--pf-bg) has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-(--pf-focus)">
+            <label key={m} className="pf-choice">
               <input type="radio" name={`${id}-mode`} className="sr-only" checked={mode === m} onChange={() => setMode(m)} />
               {m === "suspend" ? "Suspend for a while" : "Ban permanently"}
             </label>

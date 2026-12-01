@@ -12,7 +12,7 @@ const rows = [
 
 export default function GradeSolution() {
   return (
-    <section id="about" aria-labelledby="about-title" className="bg-paper py-24 sm:py-28">
+    <section id="about" aria-labelledby="about-title" className="bg-paper py-16 sm:py-20">
       <div className="mx-auto grid max-w-7xl items-center gap-14 px-4 sm:px-6 lg:grid-cols-2">
         <Reveal>
           <Eyebrow n="06">the fine print</Eyebrow>

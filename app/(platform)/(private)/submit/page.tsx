@@ -21,7 +21,7 @@ export default async function SubmitPage() {
       {blocked ? (
         <Notice tone="info">{blocked}</Notice>
       ) : (
-        <div className="pf-card pf-lift p-5 sm:p-7">
+        <div className="pf-card pf-feature p-5 sm:p-7">
           <PostComposer />
         </div>
       )}

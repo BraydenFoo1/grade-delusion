@@ -16,7 +16,7 @@ export default function PostCard({ post, viewer, headingLevel = "h2", detail = f
   const Heading = headingLevel;
   const readOnly = isPublicBeta();
   return (
-    <article className="pf-card pf-lift p-5 sm:p-6" aria-labelledby={`post-${post.id}`}>
+    <article className={detail ? "" : "py-6"} aria-labelledby={`post-${post.id}`}>
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
         <Link href={`/u/${post.author.id}`} className="flex min-w-0 items-center gap-2.5 font-bold hover:underline">
           <Avatar name={post.author.name} />
@@ -34,13 +34,13 @@ export default function PostCard({ post, viewer, headingLevel = "h2", detail = f
       <Heading id={`post-${post.id}`} className="sr-only">
         Delusion by {post.author.name}
       </Heading>
-      <p className={detail ? "pf-prose mt-4 text-[1.1875rem]" : "pf-prose mt-4 text-[1.0625rem]"}>{post.body}</p>
+      <p className={detail ? "pf-post-text pf-post-text-lg mt-4" : "pf-post-text mt-3"}>{post.body}</p>
 
       <div className="mt-5 flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
         {readOnly ? (
           <ul className="flex flex-wrap items-center gap-2" aria-label="Reactions">
             {REACTIONS.map((r) => (
-              <li key={r.key} className="pf-chip">
+              <li key={r.key} className="pf-react">
                 {r.label} {post.reactions[r.key]}
               </li>
             ))}

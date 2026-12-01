@@ -38,7 +38,7 @@ export default async function AdminOverview() {
         {allClear ? (
           <Notice tone="ok">Nothing is waiting. The queue is empty and there are no open reports.</Notice>
         ) : (
-          <ul className="pf-card divide-y-2 divide-(--pf-line-soft) overflow-hidden">
+          <ul className="pf-card divide-y divide-(--pf-line-soft) overflow-hidden">
             {o.queue.pending > 0 ? (
               <li>
                 <Link href="/admin/queue" className="flex items-center gap-3 px-4 py-3.5 hover:bg-(--pf-sunken)">
@@ -87,21 +87,21 @@ export default async function AdminOverview() {
           In total
         </h2>
         <div className="grid gap-6 md:grid-cols-3">
-          <dl className="pf-card divide-y-2 divide-(--pf-line-soft) px-4 py-1">
+          <dl className="pf-card divide-y divide-(--pf-line-soft) px-4 py-1">
             <Row label="Members" value={o.users.total} />
             <Row label="Confirmed e-mail" value={`${verifiedPct}%`} />
             <Row label="Joined this week" value={o.users.newThisWeek} />
             <Row label="Suspended" value={o.users.suspended} />
             <Row label="Staff" value={o.users.staff} />
           </dl>
-          <dl className="pf-card divide-y-2 divide-(--pf-line-soft) px-4 py-1">
+          <dl className="pf-card divide-y divide-(--pf-line-soft) px-4 py-1">
             <Row label="Live posts" value={o.posts.approved} />
             <Row label="In review" value={o.posts.pending} />
             <Row label="Not approved" value={o.posts.rejected} />
             <Row label="Removed" value={o.posts.removed} />
             <Row label="All submissions" value={o.posts.total} />
           </dl>
-          <dl className="pf-card divide-y-2 divide-(--pf-line-soft) px-4 py-1">
+          <dl className="pf-card divide-y divide-(--pf-line-soft) px-4 py-1">
             <Row label="Comments" value={o.comments.visible} note={o.comments.removed ? `${o.comments.removed} removed` : undefined} />
             <Row label="Reactions" value={o.reactions} />
             <Row label="Reports, all time" value={o.reports.total} />

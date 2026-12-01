@@ -309,7 +309,7 @@ export default function DelusionFeed() {
   const visible = filter === "all" && !expanded ? filtered.slice(0, 4) : filtered;
 
   return (
-    <section id="feed" aria-labelledby="feed-title" className="dots relative bg-paper py-24 sm:py-32">
+    <section id="feed" aria-labelledby="feed-title" className="dots relative bg-paper py-16 sm:py-24">
       <div className="mx-auto max-w-7xl px-4 sm:px-6">
         <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
           <Reveal>
@@ -343,7 +343,7 @@ export default function DelusionFeed() {
           </Reveal>
         </div>
 
-        <ul className="mt-12 grid items-start gap-10 md:grid-cols-2 md:gap-x-8 md:gap-y-12">
+        <ul className="mt-12 grid items-start gap-10 md:grid-cols-2 md:gap-x-8 md:gap-y-12 md:pb-14 md:[&>li:nth-child(even)]:translate-y-14">
           {visible.map((m, i) => (
             <li key={m.id}>
               <Reveal delay={(i % 2) * 120}>

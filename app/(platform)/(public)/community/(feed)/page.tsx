@@ -2,10 +2,12 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import PostCard from "@/components/platform/community/PostCard";
 import Icon from "@/components/platform/Icon";
+import FeedEmpty from "@/components/platform/community/FeedEmpty";
 import { EmptyState, LinkButton, PageHeader, Pagination } from "@/components/platform/ui";
 import { getActor } from "@/lib/auth/session";
 import { isSuspended } from "@/lib/platform/actor";
 import { isPublicBeta } from "@/lib/platform/mode";
+import { legal } from "@/lib/site";
 import { CATEGORIES } from "@/lib/platform/constants";
 import { plural } from "@/lib/platform/format";
 import { feedQuery } from "@/lib/platform/validation";
@@ -55,81 +57,121 @@ export default async function CommunityPage({ searchParams }: { searchParams: Pr
     );
   }
 
+  const railList = "no-scrollbar -mx-4 flex gap-1 overflow-x-auto px-4 lg:mx-0 lg:flex-col lg:overflow-visible lg:px-0";
+
   return (
     <div className="space-y-8">
       <PageHeader title="Community" actions={beta ? undefined : <LinkButton href="/submit" variant="primary">Submit yours</LinkButton>}>
         Real delusions from real students. Every post was read and approved by a human before it appeared here.
       </PageHeader>
 
-      <div className="space-y-4">
-        <form action="/community" role="search" className="flex gap-2">
-          <label htmlFor="feed-q" className="sr-only">
-            Search delusions and names
-          </label>
-          <input id="feed-q" name="q" type="search" defaultValue={query.q} placeholder="Search delusions or names" maxLength={80} className="pf-input" />
-          {query.category !== "all" ? <input type="hidden" name="category" value={query.category} /> : null}
-          {query.sort !== "new" ? <input type="hidden" name="sort" value={query.sort} /> : null}
-          <button type="submit" className="pf-btn pf-btn-primary shrink-0">
-            <Icon name="search" size={18} /> <span className="hidden sm:inline">Search</span>
-            <span className="sr-only sm:hidden">Search</span>
-          </button>
-        </form>
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-x-10 gap-y-6 lg:grid-cols-[13rem_minmax(0,1fr)] xl:grid-cols-[13rem_minmax(0,40rem)_17rem] xl:justify-between">
+        {/* Left rail: search and filters. A horizontal scroller on small screens, a sticky column on desktop. */}
+        <div className="pf-rail space-y-5 lg:space-y-6">
+          <form action="/community" role="search" className="relative">
+            <label htmlFor="feed-q" className="sr-only">
+              Search delusions and names
+            </label>
+            <input id="feed-q" name="q" type="search" defaultValue={query.q} placeholder="Search delusions or names" maxLength={80} className="pf-input min-w-0 !pr-11" />
+            {query.category !== "all" ? <input type="hidden" name="category" value={query.category} /> : null}
+            {query.sort !== "new" ? <input type="hidden" name="sort" value={query.sort} /> : null}
+            <button type="submit" className="pf-btn pf-btn-ghost absolute right-1 top-1 !min-h-9 !min-w-9 !p-0">
+              <Icon name="search" size={18} />
+              <span className="sr-only">Search</span>
+            </button>
+          </form>
 
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <nav aria-label="Category" className="flex flex-wrap gap-2">
-            <Link href={href({ ...query, category: "all", page: 1 })} className="pf-chip" aria-current={query.category === "all" ? "true" : undefined}>
-              All
+          <nav aria-label="Category" className={railList}>
+            <Link href={href({ ...query, category: "all", page: 1 })} className="pf-rail-item pf-omr shrink-0" aria-current={query.category === "all" ? "true" : undefined}>
+              <span>All</span>
             </Link>
             {CATEGORIES.map((c) => (
-              <Link key={c.key} href={href({ ...query, category: c.key, page: 1 })} className="pf-chip" aria-current={query.category === c.key ? "true" : undefined}>
-                {c.label}
+              <Link key={c.key} href={href({ ...query, category: c.key, page: 1 })} className="pf-rail-item pf-omr shrink-0" aria-current={query.category === c.key ? "true" : undefined}>
+                <span>{c.label}</span>
               </Link>
             ))}
           </nav>
-          <nav aria-label="Sort" className="flex gap-2">
-            <Link href={href({ ...query, sort: "new", page: 1 })} className="pf-chip" aria-current={query.sort === "new" ? "true" : undefined}>
-              Newest
+          <nav aria-label="Sort" className={`${railList} lg:border-t lg:border-(--pf-line-soft) lg:pt-5`}>
+            <Link href={href({ ...query, sort: "new", page: 1 })} className="pf-rail-item shrink-0" aria-current={query.sort === "new" ? "true" : undefined}>
+              <span>Newest</span>
+              {query.sort === "new" ? <Icon name="check" size={16} /> : null}
             </Link>
-            <Link href={href({ ...query, sort: "top", page: 1 })} className="pf-chip" aria-current={query.sort === "top" ? "true" : undefined}>
-              Most reacted
+            <Link href={href({ ...query, sort: "top", page: 1 })} className="pf-rail-item shrink-0" aria-current={query.sort === "top" ? "true" : undefined}>
+              <span>Most reacted</span>
+              {query.sort === "top" ? <Icon name="check" size={16} /> : null}
             </Link>
           </nav>
         </div>
-        <p className="pf-muted text-sm" aria-live="polite">
-          {filtered ? `${plural(result.total, "match", "matches")}` : plural(result.total, "delusion")}
-          {query.q ? ` for “${query.q}”` : ""}
-          {filtered ? (
-            <>
-              {" · "}
-              <Link href="/community" className="pf-link">
-                Clear filters
+
+        {/* Feed: one reading column. Posts are a divided list, not a stack of boxes. */}
+        <div className="min-w-0 space-y-4">
+          <p className="pf-muted text-sm" aria-live="polite">
+            {filtered ? `${plural(result.total, "match", "matches")}` : plural(result.total, "delusion")}
+            {query.q ? ` for “${query.q}”` : ""}
+            {filtered ? (
+              <>
+                {" · "}
+                <Link href="/community" className="pf-link">
+                  Clear filters
+                </Link>
+              </>
+            ) : null}
+          </p>
+
+          {result.items.length === 0 ? (
+            filtered ? (
+              <FeedEmpty title="Nothing matches that" action={<LinkButton href="/community">Show everything</LinkButton>}>
+                Try fewer words, or a different category. Searches look at the delusion text and the author&apos;s name.
+              </FeedEmpty>
+            ) : (
+              <FeedEmpty title="No delusions yet" action={beta ? undefined : <LinkButton href="/submit" variant="primary">Be the first</LinkButton>}>
+                The feed fills up as moderators approve submissions. Yours could be the first one here.
+              </FeedEmpty>
+            )
+          ) : (
+            <ul className="divide-y divide-(--pf-line-soft) border-y border-(--pf-line-soft)">
+              {result.items.map((post) => (
+                <li key={post.id}>
+                  <PostCard post={post} viewer={viewer} />
+                </li>
+              ))}
+            </ul>
+          )}
+
+          <Pagination page={result.page} pageCount={result.pageCount} hrefFor={(page) => href({ ...query, page })} />
+        </div>
+
+        {/* Right rail: how the community works. Facts only, taken from the existing Terms and Privacy copy. */}
+        <aside aria-labelledby="how-title" className="pf-rail text-[0.9375rem] lg:col-start-2 xl:col-start-3">
+          <div className="pf-howto space-y-4">
+            <span aria-hidden className="pf-stamp">
+              Approved
+            </span>
+            <h2 id="how-title" className="text-base font-bold">
+              How posts get here
+            </h2>
+            <ul className="space-y-3">
+              <li className="flex gap-3">
+                <span aria-hidden className="pf-bullet">
+                  <Icon name="check" size={14} />
+                </span>
+                <span>A human moderator reads every post before anyone else sees it.</span>
+              </li>
+              <li className="flex gap-3">
+                <span aria-hidden className="pf-bullet">
+                  <Icon name="pencil" size={13} />
+                </span>
+                <span>Posts are text only, up to 500 characters. Only the display name you choose is shown, never your e-mail.</span>
+              </li>
+            </ul>
+            <p className="border-t border-(--pf-line-soft) pt-3">
+              <Link href={`${legal.terms}#community`} className="pf-link">
+                Read the community rules
               </Link>
-            </>
-          ) : null}
-        </p>
+            </p>
+          </div>
+        </aside>
       </div>
-
-      {result.items.length === 0 ? (
-        filtered ? (
-          <EmptyState icon="search" title="Nothing matches that" action={<LinkButton href="/community">Show everything</LinkButton>}>
-            Try fewer words, or a different category. Searches look at the delusion text and the author&apos;s name.
-          </EmptyState>
-        ) : (
-          <EmptyState icon="chat" title="No delusions yet" action={beta ? undefined : <LinkButton href="/submit" variant="primary">Be the first</LinkButton>}>
-            The feed fills up as moderators approve submissions. Yours could be the first one here.
-          </EmptyState>
-        )
-      ) : (
-        <ul className="space-y-6">
-          {result.items.map((post) => (
-            <li key={post.id}>
-              <PostCard post={post} viewer={viewer} />
-            </li>
-          ))}
-        </ul>
-      )}
-
-      <Pagination page={result.page} pageCount={result.pageCount} hrefFor={(page) => href({ ...query, page })} />
     </div>
   );
 }

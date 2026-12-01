@@ -56,7 +56,7 @@ export function ReactionBar({
             <button
               key={r.key}
               type="button"
-              className="pf-chip"
+              className="pf-react"
               aria-pressed={state.mine === r.key}
               aria-label={label}
               onClick={() => choose(r.key)}
@@ -65,7 +65,7 @@ export function ReactionBar({
               <span>{n}</span>
             </button>
           ) : (
-            <span key={r.key} className="pf-chip" aria-label={label}>
+            <span key={r.key} className="pf-react" aria-label={label}>
               <span aria-hidden>{r.emoji}</span>
               <span>{n}</span>
             </span>

@@ -1,11 +1,11 @@
 /* ------------------------------------------------------------------
-   Platform design tokens + components (student portal and admin).
+   Platform design tokens + components (member area, community, admin).
 
-   The marketing site is bright and loud; the platform is where people read, write and review, so it
-   keeps the same bones (thick ink borders, hard offset shadow on primary content, sun / mint / hot /
-   volt) but calms down: sentence-case controls in the UI sans, display face for page titles only.
+   Direction: "marked-up school paper", kept modern. A calm paper surface, clean ink type, brand yellow
+   for the primary action, and a red pen used sparingly for meaning (see docs/DESIGN-SPEC.md).
 
-   Light and dark come from ONE token set using light-dark(). It follows the system by default and the
+   Tokens are --gd-*. The older --pf-* names are aliases so existing components keep working.
+   Light and dark come from ONE token set using light-dark(): it follows the system by default and the
    toggle pins it with html[data-pf-theme]. Brand colours (sun, mint, hot, volt) are fixed in both themes,
    so text on them is always the constant --pf-ink.
 ------------------------------------------------------------------- */
@@ -21,17 +21,31 @@ html[data-pf-theme="dark"]:has([data-platform]) {
 
 body:has([data-platform]) {
   --pf-ink: #0b0b0f; /* text that sits on sun / mint / hot, in both themes */
-  --pf-bg: light-dark(#fffdf5, #0f0e14);
-  --pf-surface: light-dark(#ffffff, #1a1921);
-  --pf-sunken: light-dark(#f6f1dd, #14131a); /* sidebars, table headers, quiet panels */
-  --pf-fg: light-dark(#0b0b0f, #f6f3e7);
-  --pf-muted: light-dark(#55524a, #b4b0a4);
-  --pf-line: light-dark(#0b0b0f, #e9e5d6);
-  --pf-line-soft: light-dark(rgb(11 11 15 / 0.16), rgb(246 243 231 / 0.16));
-  --pf-shadow: light-dark(#0b0b0f, rgb(246 243 231 / 0.2));
-  --pf-error: light-dark(#b00b52, #ff8dbb);
-  --pf-link: light-dark(#1d3bd6, #9db0ff);
-  --pf-focus: light-dark(#2b4dff, #ffe11a);
+
+  --gd-paper: light-dark(#fffdf5, #0f0e14);
+  --gd-surface: light-dark(#ffffff, #1a1921);
+  --gd-sunken: light-dark(#f6f1dd, #14131a); /* sidebars, table headers, quiet panels */
+  --gd-text: light-dark(#0b0b0f, #f6f3e7);
+  --gd-muted: light-dark(#55524a, #b4b0a4);
+  --gd-strong: light-dark(#0b0b0f, #e9e5d6); /* control edges (inputs, primary action) */
+  --gd-rule: light-dark(rgb(11 11 15 / 0.16), rgb(246 243 231 / 0.16)); /* dividers */
+  --gd-pen: light-dark(#c4202c, #ff7a7a); /* red pen: 5.7:1 on paper, 7.6:1 in dark */
+  --gd-link: light-dark(#1d3bd6, #9db0ff);
+  --gd-focus: light-dark(#2b4dff, #ffe11a);
+  --gd-shadow-hard: light-dark(#0b0b0f, rgb(246 243 231 / 0.2));
+  --gd-shade: light-dark(rgb(11 11 15 / 0.24), rgb(0 0 0 / 0.55));
+
+  --pf-bg: var(--gd-paper);
+  --pf-surface: var(--gd-surface);
+  --pf-sunken: var(--gd-sunken);
+  --pf-fg: var(--gd-text);
+  --pf-muted: var(--gd-muted);
+  --pf-line: var(--gd-strong);
+  --pf-line-soft: var(--gd-rule);
+  --pf-shadow: var(--gd-shadow-hard);
+  --pf-error: var(--gd-pen);
+  --pf-link: var(--gd-link);
+  --pf-focus: var(--gd-focus);
   background: var(--pf-bg);
   color: var(--pf-fg);
 }
@@ -40,7 +54,7 @@ body:has([data-platform]) {
   min-height: 100dvh;
   background: var(--pf-bg);
   color: var(--pf-fg);
-  scrollbar-color: var(--pf-line) var(--pf-bg);
+  scrollbar-color: var(--gd-rule) var(--pf-bg);
   font-variant-numeric: tabular-nums;
 }
 [data-platform] :focus-visible {
@@ -49,26 +63,37 @@ body:has([data-platform]) {
 }
 [data-platform] input,
 [data-platform] textarea {
-  caret-color: var(--hot);
+  caret-color: var(--gd-pen);
+}
+[data-platform] ::selection {
+  background: var(--sun);
+  color: var(--pf-ink);
 }
 
 @layer components {
-  /* Surfaces */
+  /* Surfaces. Cards are for genuinely separate objects (forms, dialogs, tiles); lists use hairlines. */
   .pf-card {
     background: var(--pf-surface);
-    border: 2px solid var(--pf-line);
-    border-radius: 16px;
+    border: 1px solid var(--gd-rule);
+    border-radius: 12px;
   }
   .pf-lift {
+    box-shadow:
+      0 1px 2px color-mix(in srgb, var(--gd-shade) 35%, transparent),
+      0 10px 28px -14px var(--gd-shade);
+  }
+  /* The one featured object on a page (composer, sign-in form) keeps the brand's hard offset. */
+  .pf-feature {
+    border: 2px solid var(--pf-line);
     box-shadow: 4px 4px 0 var(--pf-shadow);
   }
   .pf-panel {
     background: var(--pf-sunken);
-    border: 2px solid var(--pf-line-soft);
-    border-radius: 16px;
+    border: 1px solid var(--gd-rule);
+    border-radius: 12px;
   }
   .pf-hair {
-    border-color: var(--pf-line-soft);
+    border-color: var(--gd-rule);
   }
   .pf-muted {
     color: var(--pf-muted);
@@ -80,14 +105,14 @@ body:has([data-platform]) {
     color: var(--pf-link);
     font-weight: 600;
     text-decoration: underline;
-    text-decoration-thickness: 2px;
+    text-decoration-thickness: 1.5px;
     text-underline-offset: 3px;
   }
   .pf-link:hover {
-    text-decoration-color: var(--hot);
+    text-decoration-color: var(--gd-pen);
   }
 
-  /* Buttons: one shape everywhere (see craft rules: same vocabulary on every screen) */
+  /* Buttons: one shape everywhere. Only the primary action carries the offset shadow. */
   .pf-btn {
     display: inline-flex;
     align-items: center;
@@ -100,9 +125,8 @@ body:has([data-platform]) {
     line-height: 1.1;
     color: var(--pf-fg);
     background: var(--pf-surface);
-    border: 2px solid var(--pf-line);
-    border-radius: 12px;
-    box-shadow: 0 0 0 var(--pf-shadow);
+    border: 1.5px solid var(--pf-line);
+    border-radius: 8px;
     cursor: pointer;
     user-select: none;
     text-decoration: none;
@@ -112,12 +136,7 @@ body:has([data-platform]) {
       background-color 0.16s ease;
   }
   .pf-btn:hover:not(:disabled):not([aria-disabled="true"]) {
-    transform: translate(-1px, -1px);
-    box-shadow: 3px 3px 0 var(--pf-shadow);
-  }
-  .pf-btn:active:not(:disabled):not([aria-disabled="true"]) {
-    transform: translate(1px, 1px);
-    box-shadow: 0 0 0 var(--pf-shadow);
+    background: var(--pf-sunken);
   }
   .pf-btn:disabled,
   .pf-btn[aria-disabled="true"] {
@@ -130,17 +149,44 @@ body:has([data-platform]) {
   .pf-btn-primary {
     background: var(--sun);
     color: var(--pf-ink);
-    border-color: var(--pf-ink);
+    border: 2px solid var(--pf-ink);
+    box-shadow: 2px 2px 0 var(--pf-ink);
+  }
+  .pf-btn-primary:hover:not(:disabled):not([aria-disabled="true"]) {
+    background: var(--sun);
+    transform: translate(-1px, -1px);
+    box-shadow: 3px 3px 0 var(--pf-ink);
+  }
+  .pf-btn-primary:active:not(:disabled):not([aria-disabled="true"]) {
+    transform: translate(2px, 2px);
+    box-shadow: 0 0 0 var(--pf-ink);
   }
   .pf-btn-ok {
     background: var(--mint);
     color: var(--pf-ink);
     border-color: var(--pf-ink);
   }
+  .pf-btn-ok:hover:not(:disabled) {
+    background: var(--mint);
+    filter: brightness(0.95);
+  }
+  /* Danger: outlined in pen red with a text label, never colour alone. Filled red is reserved for confirm dialogs. */
   .pf-btn-danger {
-    background: var(--hot);
-    color: var(--pf-ink);
-    border-color: var(--pf-ink);
+    background: transparent;
+    color: var(--gd-pen);
+    border-color: var(--gd-pen);
+  }
+  .pf-btn-danger:hover:not(:disabled) {
+    background: color-mix(in srgb, var(--gd-pen) 10%, var(--pf-surface));
+  }
+  .pf-btn-danger-solid {
+    background: var(--gd-pen);
+    color: light-dark(#ffffff, #0b0b0f);
+    border-color: var(--gd-pen);
+  }
+  .pf-btn-danger-solid:hover:not(:disabled) {
+    background: var(--gd-pen);
+    filter: brightness(0.92);
   }
   .pf-btn-ghost {
     background: transparent;
@@ -148,15 +194,13 @@ body:has([data-platform]) {
   }
   .pf-btn-ghost:hover:not(:disabled) {
     background: var(--pf-sunken);
-    border-color: var(--pf-line-soft);
-    box-shadow: none;
-    transform: none;
+    border-color: transparent;
   }
   .pf-btn-sm {
     min-height: 2.25rem;
     padding: 0.3rem 0.75rem;
     font-size: 0.875rem;
-    border-radius: 10px;
+    border-radius: 6px;
   }
 
   /* Form controls */
@@ -175,8 +219,11 @@ body:has([data-platform]) {
     font-size: 1rem;
     color: var(--pf-fg);
     background: var(--pf-surface);
-    border: 2px solid var(--pf-line);
-    border-radius: 12px;
+    border: 1.5px solid var(--pf-line);
+    border-radius: 8px;
+  }
+  .pf-input:focus-visible {
+    border-color: var(--pf-focus);
   }
   .pf-input::placeholder {
     color: var(--pf-muted);
@@ -188,7 +235,7 @@ body:has([data-platform]) {
   }
   .pf-input[aria-invalid="true"] {
     border-color: var(--pf-error);
-    background: color-mix(in srgb, var(--hot) 8%, var(--pf-surface));
+    background: color-mix(in srgb, var(--gd-pen) 7%, var(--pf-surface));
   }
   textarea.pf-input {
     min-height: 8rem;
@@ -196,19 +243,20 @@ body:has([data-platform]) {
     line-height: 1.55;
   }
 
-  /* Chips (filters, tabs) and badges (status) */
+  /* Chips: filters, tabs and nav items. Selected = ink text + a yellow highlighter swipe (no pill fill). */
   .pf-chip {
+    position: relative;
     display: inline-flex;
     align-items: center;
     gap: 0.4rem;
     min-height: 2.25rem;
-    padding: 0.25rem 0.8rem;
-    font-size: 0.875rem;
-    font-weight: 700;
+    padding: 0.25rem 0.7rem;
+    font-size: 0.9375rem;
+    font-weight: 600;
     color: var(--pf-fg);
-    background: var(--pf-surface);
-    border: 2px solid var(--pf-line);
-    border-radius: 999px;
+    background: transparent;
+    border: 0;
+    border-radius: 6px;
     text-decoration: none;
     transition: background-color 0.16s ease, color 0.16s ease;
   }
@@ -216,23 +264,221 @@ body:has([data-platform]) {
     background: var(--pf-sunken);
   }
   .pf-chip[aria-current="true"],
+  .pf-chip[aria-current="page"],
   .pf-chip[aria-pressed="true"] {
+    font-weight: 800;
+    background-image: linear-gradient(
+      to top,
+      transparent 0.35rem,
+      var(--sun) 0.35rem,
+      var(--sun) 1.05rem,
+      transparent 1.05rem
+    );
+    color: var(--pf-fg);
+  }
+  .pf-chip[aria-current="true"]:hover,
+  .pf-chip[aria-current="page"]:hover {
+    background-color: transparent;
+  }
+  /* In dark mode the swipe is dim: yellow behind light text would fail contrast, so use an underline bar instead. */
+  @media (prefers-color-scheme: dark) {
+    html:not([data-pf-theme="light"]) .pf-chip[aria-current="true"],
+    html:not([data-pf-theme="light"]) .pf-chip[aria-current="page"],
+    html:not([data-pf-theme="light"]) .pf-chip[aria-pressed="true"] {
+      background-image: linear-gradient(to top, var(--sun) 3px, transparent 3px);
+      border-radius: 6px 6px 0 0;
+    }
+  }
+  html[data-pf-theme="dark"] .pf-chip[aria-current="true"],
+  html[data-pf-theme="dark"] .pf-chip[aria-current="page"],
+  html[data-pf-theme="dark"] .pf-chip[aria-pressed="true"] {
+    background-image: linear-gradient(to top, var(--sun) 3px, transparent 3px);
+    border-radius: 6px 6px 0 0;
+  }
+
+  /* Reaction buttons and option pickers are controls, so they keep a visible edge (WCAG non-text contrast). */
+  .pf-react,
+  .pf-choice {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    min-height: 2.25rem;
+    padding: 0.2rem 0.7rem;
+    font-size: 0.9375rem;
+    font-weight: 600;
+    color: var(--pf-fg);
+    background: transparent;
+    border: 1px solid color-mix(in srgb, var(--pf-line) 55%, transparent);
+    border-radius: 999px;
+    cursor: pointer;
+    transition: background-color 0.16s ease, border-color 0.16s ease;
+  }
+  span.pf-react {
+    cursor: default;
+  }
+  .pf-react:hover,
+  .pf-choice:hover {
+    background: var(--pf-sunken);
+  }
+  .pf-react[aria-pressed="true"],
+  .pf-choice[aria-pressed="true"],
+  .pf-choice:has(:checked) {
     background: var(--pf-fg);
+    border-color: var(--pf-fg);
     color: var(--pf-bg);
   }
+  .pf-choice:has(:focus-visible) {
+    outline: 3px solid var(--pf-focus);
+    outline-offset: 2px;
+  }
+
+  /* Rail items (feed filters). Categories are answer bubbles, like the shaded circles on an MCQ sheet: the chosen
+     one is filled in. Sort options have no bubble; the chosen one carries a tick at the end instead. */
+  .pf-rail-item {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.7rem;
+    min-height: 2.5rem;
+    padding: 0.25rem 0.75rem;
+    font-size: 0.9375rem;
+    font-weight: 600;
+    color: var(--pf-fg);
+    border-radius: 8px;
+    text-decoration: none;
+    transition: background-color 0.16s ease;
+  }
+  .pf-rail-item:hover {
+    background: var(--pf-sunken);
+  }
+  .pf-rail-item[aria-current="true"] {
+    font-weight: 800;
+    background: var(--pf-sunken);
+  }
+  .pf-omr {
+    justify-content: flex-start;
+  }
+  .pf-omr::before {
+    content: "";
+    flex: none;
+    width: 0.95rem;
+    height: 0.95rem;
+    border: 1.5px solid var(--pf-line);
+    border-radius: 999px;
+    background: transparent;
+    transition: background-color 0.16s ease, box-shadow 0.16s ease;
+  }
+  .pf-omr:hover::before {
+    background: color-mix(in srgb, var(--pf-line) 14%, transparent);
+  }
+  .pf-omr[aria-current="true"]::before {
+    background: var(--pf-line);
+    box-shadow: 0 0 0 3px var(--sun);
+  }
+
+  /* "How posts get here": a small product panel with a pen-red approval stamp on its corner. */
+  .pf-howto {
+    position: relative;
+    padding: 1.25rem 1.1rem 1.1rem;
+    background: var(--pf-sunken);
+    border: 1px solid var(--gd-rule);
+    border-radius: 12px;
+  }
+  .pf-stamp {
+    position: absolute;
+    top: -0.8rem;
+    right: 0.9rem;
+    rotate: 4deg;
+    padding: 0.2rem 0.6rem 0.15rem;
+    font-family: var(--font-display);
+    font-size: 1rem;
+    line-height: 1;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--gd-pen);
+    background: var(--pf-bg);
+    border: 2px solid var(--gd-pen);
+    border-radius: 6px;
+  }
+  .pf-bullet {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 1.5rem;
+    height: 1.5rem;
+    color: var(--pf-ink);
+    background: var(--sun);
+    border: 1.5px solid var(--pf-ink);
+    border-radius: 999px;
+  }
+
+  /* Speech bubble for the empty feed: hard-offset edge, hand-drawn-style tail pointing at the empty avatar. */
+  .pf-bubble {
+    position: relative;
+    padding: 1.6rem 1.7rem 1.7rem;
+    background: var(--pf-surface);
+    border: 2px solid var(--pf-line);
+    border-radius: 20px;
+    box-shadow: 4px 4px 0 var(--pf-shadow);
+  }
+  .pf-bubble::before,
+  .pf-bubble::after {
+    content: "";
+    position: absolute;
+    border-style: solid;
+  }
+  .pf-bubble::before {
+    left: 30px;
+    bottom: -26px;
+    border-width: 26px 24px 0 0;
+    border-color: var(--pf-line) transparent transparent transparent;
+  }
+  .pf-bubble::after {
+    left: 33px;
+    bottom: -17px;
+    border-width: 18px 16px 0 0;
+    border-color: var(--pf-surface) transparent transparent transparent;
+  }
+  .pf-scribble {
+    position: absolute;
+    top: -1.35rem;
+    right: 1.4rem;
+    rotate: 9deg;
+    font-family: var(--font-hand);
+    font-size: 3.6rem;
+    font-weight: 700;
+    line-height: 1;
+    color: var(--gd-pen);
+    pointer-events: none;
+  }
+
+  /* Counts that need attention (review queue, open reports): pen red, always paired with real text. */
+  .pf-count {
+    display: grid;
+    min-width: 1.5rem;
+    place-items: center;
+    padding: 0 0.4rem;
+    font-size: 0.75rem;
+    font-weight: 800;
+    line-height: 1.25rem;
+    color: light-dark(#ffffff, #0b0b0f);
+    background: var(--gd-pen);
+    border-radius: 999px;
+  }
+
+  /* Status badges: sentence case, a hairline edge, text always says the status (colour is a hint only). */
   .pf-badge {
     display: inline-flex;
     align-items: center;
     gap: 0.3rem;
     padding: 0.1rem 0.5rem;
-    font-size: 0.75rem;
-    font-weight: 800;
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
+    font-size: 0.8125rem;
+    font-weight: 700;
     color: var(--pf-ink);
-    background: var(--pf-sunken);
-    border: 2px solid var(--pf-ink);
-    border-radius: 8px;
+    background: #e7e2cf;
+    border: 1px solid color-mix(in srgb, var(--pf-ink) 55%, transparent);
+    border-radius: 6px;
     white-space: nowrap;
   }
   .pf-badge-pending {
@@ -242,13 +488,13 @@ body:has([data-platform]) {
     background: var(--mint);
   }
   .pf-badge-rejected {
-    background: var(--hot);
+    background: #ff8dbb;
   }
   .pf-badge-removed {
     background: #d9d4c4;
   }
   .pf-badge-info {
-    background: #cdd6ff;
+    background: #dfe5ff;
   }
 
   /* Inline notices (success / error / info). No coloured side border: the icon and tint carry meaning. */
@@ -258,18 +504,19 @@ body:has([data-platform]) {
     align-items: flex-start;
     padding: 0.7rem 0.9rem;
     font-size: 0.9375rem;
-    border: 2px solid var(--pf-line);
-    border-radius: 12px;
+    border: 1px solid var(--gd-rule);
+    border-radius: 8px;
     background: var(--pf-surface);
   }
   .pf-notice-error {
-    background: color-mix(in srgb, var(--hot) 14%, var(--pf-surface));
+    background: color-mix(in srgb, var(--gd-pen) 9%, var(--pf-surface));
+    border-color: color-mix(in srgb, var(--gd-pen) 45%, transparent);
   }
   .pf-notice-ok {
-    background: color-mix(in srgb, var(--mint) 24%, var(--pf-surface));
+    background: color-mix(in srgb, var(--mint) 22%, var(--pf-surface));
   }
   .pf-notice-info {
-    background: color-mix(in srgb, var(--sun) 24%, var(--pf-surface));
+    background: color-mix(in srgb, var(--sun) 20%, var(--pf-surface));
   }
 
   /* User text: preserve line breaks, never overflow, never interpreted as HTML */
@@ -279,18 +526,53 @@ body:has([data-platform]) {
     line-height: 1.6;
     max-width: 68ch;
   }
+  /* Post bodies: the one place the serif is used. Same safety rules as .pf-prose. */
+  .pf-post-text {
+    font-family: var(--nf-literata), Georgia, "Noto Serif", "Times New Roman", serif;
+    font-size: 1.125rem;
+    line-height: 1.65;
+    letter-spacing: -0.003em;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    max-width: 66ch;
+    text-wrap: pretty;
+  }
+  .pf-post-text-lg {
+    font-size: 1.1875rem;
+    line-height: 1.7;
+  }
 
-  /* Loading placeholders */
+  /* The composer writes in the same face the post will be read in. */
+  textarea.pf-compose {
+    font-family: var(--nf-literata), Georgia, "Noto Serif", serif;
+    font-size: 1.125rem;
+    line-height: 1.65;
+  }
+
+  /* Red-pen marks. Decorative only (aria-hidden at the call site); every meaning is also in text. */
+  .pf-tick {
+    display: inline-block;
+    width: 1.05em;
+    height: 1.05em;
+    vertical-align: -0.15em;
+    background: var(--gd-pen);
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M3 13.5 C6 15.5 8 18 9.5 20.5 C12 13 16.5 7 21.5 3.5' fill='none' stroke='black' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M3 13.5 C6 15.5 8 18 9.5 20.5 C12 13 16.5 7 21.5 3.5' fill='none' stroke='black' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat;
+  }
+  /* A margin comment from a moderator or the system, written in pen. */
+  .pf-note {
+    font-family: var(--font-hand);
+    font-size: 1.3rem;
+    font-weight: 700;
+    line-height: 1.25;
+    color: var(--gd-pen);
+  }
+
+  /* Loading placeholders: a still sunken block that gently breathes (stops with reduced motion). */
   .pf-skeleton {
-    background: linear-gradient(
-      100deg,
-      var(--pf-sunken) 30%,
-      color-mix(in srgb, var(--pf-line-soft) 60%, var(--pf-sunken)) 50%,
-      var(--pf-sunken) 70%
-    );
-    background-size: 220% 100%;
-    border-radius: 10px;
-    animation: pf-shimmer 1.4s linear infinite;
+    background: var(--pf-sunken);
+    border-radius: 6px;
+    animation: pf-breathe 1.6s ease-in-out infinite;
   }
 
   /* Data tables: dense, scannable */
@@ -301,20 +583,24 @@ body:has([data-platform]) {
     font-size: 0.9375rem;
   }
   .pf-table th {
+    position: sticky;
+    top: 0;
     text-align: left;
-    font-size: 0.75rem;
-    letter-spacing: 0.05em;
-    text-transform: uppercase;
+    font-size: 0.8125rem;
+    font-weight: 700;
     color: var(--pf-muted);
     background: var(--pf-sunken);
     padding: 0.55rem 0.75rem;
-    border-bottom: 2px solid var(--pf-line-soft);
+    border-bottom: 1px solid var(--gd-rule);
     white-space: nowrap;
   }
   .pf-table td {
-    padding: 0.65rem 0.75rem;
-    border-bottom: 1px solid var(--pf-line-soft);
+    padding: 0.6rem 0.75rem;
+    border-bottom: 1px solid var(--gd-rule);
     vertical-align: top;
+  }
+  .pf-table tbody tr:hover td {
+    background: color-mix(in srgb, var(--pf-sunken) 55%, transparent);
   }
   .pf-table tr:last-child td {
     border-bottom: 0;
@@ -323,7 +609,7 @@ body:has([data-platform]) {
   /* Page title: the one place the display face is used inside the platform */
   .pf-title {
     font-family: var(--font-display);
-    font-size: 2.25rem;
+    font-size: 2.125rem;
     line-height: 1;
     text-transform: uppercase;
     letter-spacing: 0.005em;
@@ -331,14 +617,31 @@ body:has([data-platform]) {
   }
   @media (min-width: 640px) {
     .pf-title {
-      font-size: 2.75rem;
+      font-size: 2.5rem;
     }
+  }
+
+  /* Two- and three-zone page frames (see docs/DESIGN-SPEC.md). Rails are sticky on desktop only. */
+  .pf-rail {
+    position: sticky;
+    top: 5rem;
+    align-self: start;
   }
 }
 
-@keyframes pf-shimmer {
-  to {
-    background-position: -220% 0;
+@keyframes pf-breathe {
+  50% {
+    opacity: 0.55;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-platform] *,
+  [data-platform] *::before,
+  [data-platform] *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
   }
 }
 

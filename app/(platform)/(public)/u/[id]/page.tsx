@@ -47,7 +47,7 @@ export default async function ProfilePage({ params, searchParams }: { params: Pr
           {profile.name} hasn&apos;t had a post approved yet.
         </EmptyState>
       ) : (
-        <ul className="space-y-6">
+        <ul className="divide-y divide-(--pf-line-soft) border-y border-(--pf-line-soft)">
           {posts.items.map((p) => (
             <li key={p.id}>
               <PostCard post={p} viewer={viewer} />

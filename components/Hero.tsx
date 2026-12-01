@@ -21,7 +21,7 @@ export default function Hero() {
     <section
       id="top"
       aria-labelledby="hero-title"
-      className="dots relative overflow-hidden bg-sun pb-20 pt-28 sm:pt-32 lg:pb-28 lg:pt-40"
+      className="dots relative overflow-hidden bg-sun pb-16 pt-28 sm:pt-32 lg:pb-12 lg:pt-24"
     >
       {/* Decorations */}
       <Splash className="pointer-events-none absolute -right-28 -top-24 w-[380px] text-hot sm:w-[520px] lg:-right-16 lg:-top-10 lg:w-[620px]" />
@@ -32,7 +32,7 @@ export default function Hero() {
       <Floating className="right-[46%] top-28 hidden lg:block" dur={7} delay={1}>
         <Sparkle className="size-9 text-mint" />
       </Floating>
-      <Floating className="bottom-16 left-[48%] hidden text-5xl lg:block" dur={6} delay={0.5}>
+      <Floating className="bottom-16 left-[48%] hidden text-5xl 2xl:block" dur={6} delay={0.5}>
         🧠
       </Floating>
       {/* Beside the heading on phones and tablets, where 42% of the hero lands on the paragraph. */}
@@ -41,10 +41,10 @@ export default function Hero() {
           <span aria-hidden>💀</span>
         </EggReveal>
       </Floating>
-      <Floating className="bottom-10 right-[8%] hidden text-4xl sm:block" dur={6.5}>
+      <Floating className="bottom-10 right-[8%] hidden text-4xl 2xl:block" dur={6.5}>
         ✏️
       </Floating>
-      <Floating className="left-[40%] top-24 hidden text-4xl xl:block" dur={8} delay={2}>
+      <Floating className="left-[40%] top-24 hidden text-4xl 2xl:block" dur={8} delay={2}>
         🎓
       </Floating>
 
@@ -62,7 +62,7 @@ export default function Hero() {
 
           <h1
             id="hero-title"
-            className="mt-7 font-display uppercase leading-[0.86] tracking-tight text-[clamp(3.5rem,19vw,9rem)]"
+            className="mt-6 font-display uppercase leading-[0.86] tracking-tight text-[clamp(3.5rem,19vw,9rem)] lg:text-[clamp(5.5rem,8.6vw,7.75rem)]"
           >
             {/* The {" "} keep the heading's text "Welcome to Grade Delusion™" for search engines and screen readers. */}
             <span className="block text-[0.42em] tracking-wide">Welcome to</span>{" "}
@@ -71,7 +71,7 @@ export default function Hero() {
             <span className="align-top font-sans text-[0.3em] font-bold">™</span>
           </h1>
 
-          <Reveal delay={250} className="relative mt-7 inline-block">
+          <Reveal delay={250} className="relative mt-6 inline-block">
             <p className="write px-1 py-1 font-marker text-[clamp(1.45rem,4.2vw,2.6rem)] leading-tight">
               “All students only have{" "}
               <span className="relative inline-block">
@@ -82,21 +82,21 @@ export default function Hero() {
           </Reveal>
 
           <Reveal delay={400}>
-            <p className="mt-9 max-w-xl text-lg font-medium leading-relaxed sm:text-xl">
+            <p className="mt-8 max-w-xl text-lg font-medium leading-relaxed sm:text-xl lg:mt-7">
               The official home of <strong className="hl [--hl:var(--paper)]">100% confidence</strong> and{" "}
               <strong className="hl [--hl:var(--paper)]">0% evidence</strong>. Memes, mini-games and a scientifically
               questionable delusion test — for every student who has ever said “I&apos;ll start tomorrow.”
             </p>
           </Reveal>
 
-          <Reveal delay={550} className="mt-9 flex flex-col gap-4 sm:flex-row sm:items-center">
+          <Reveal delay={550} className="mt-8 flex lg:mt-6 flex flex-col gap-4 sm:flex-row sm:items-center">
             <a href="#what" className="brutal-btn wiggle-hover justify-center bg-ink text-lg text-sun [--btn-shadow:var(--hot)]">
               Enter the delusion <span aria-hidden>→</span>
             </a>
             <a href="#feed" className="brutal-btn justify-center bg-paper text-lg">
               Meet the delusionals <span aria-hidden>💀</span>
             </a>
-            <MiniStamp className="hidden rotate-6 bg-mint xl:inline-block">100% sure</MiniStamp>
+            <MiniStamp className="hidden rotate-6 bg-mint 2xl:inline-block">100% sure</MiniStamp>
           </Reveal>
 
           <Reveal delay={700}>
@@ -110,7 +110,7 @@ export default function Hero() {
             <p className="-rotate-3 font-hand text-2xl leading-none sm:text-3xl">common student thoughts:</p>
             <Arrow className="h-12 w-16 rotate-[100deg] [--dd:0.6s]" />
           </Reveal>
-          <ul className="flex flex-col gap-12">
+          <ul className="flex flex-col gap-12 lg:gap-10">
             {thoughts.map((t, i) => (
               <li key={t.q} className={t.indent}>
                 <div

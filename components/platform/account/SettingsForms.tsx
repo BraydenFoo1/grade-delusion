@@ -188,7 +188,7 @@ export function SessionsPanel() {
   const others = sessions.filter((s) => s.token !== current?.session.token).length;
   return (
     <div className="space-y-4">
-      <ul className="divide-y-2 divide-(--pf-line-soft)">
+      <ul className="divide-y divide-(--pf-line-soft)">
         {sessions.map((s) => (
           <li key={s.token} className="flex flex-wrap items-center justify-between gap-2 py-2.5">
             <span className="font-semibold">{label(s.userAgent)}</span>

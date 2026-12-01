@@ -50,7 +50,7 @@ export default function CommentThread({ comments, postId, viewer }: { comments: 
         <li key={c.id}>
           <Comment c={c} postId={postId} viewer={viewer} signInHref={signInHref} topLevel />
           {(replies.get(c.id) ?? []).length > 0 ? (
-            <ul className="pf-hair mt-3 space-y-4 border-l-2 pl-4 sm:ml-11">
+            <ul className="pf-hair mt-3 space-y-4 border-l pl-4 sm:ml-11">
               {(replies.get(c.id) ?? []).map((r) => (
                 <li key={r.id}>
                   <Comment c={r} postId={postId} viewer={viewer} signInHref={signInHref} topLevel={false} />

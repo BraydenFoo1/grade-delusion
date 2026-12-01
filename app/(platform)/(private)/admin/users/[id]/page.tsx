@@ -78,7 +78,7 @@ export default async function AdminUserPage({ params }: { params: Promise<{ id: 
       ) : null}
 
       <div className="grid gap-6 lg:grid-cols-2">
-        <dl className="pf-card divide-y-2 divide-(--pf-line-soft) px-4 py-1">
+        <dl className="pf-card divide-y divide-(--pf-line-soft) px-4 py-1">
           <Row label="E-mail">
             <span className="[overflow-wrap:anywhere]">{u.email}</span>
             {!u.emailVerified ? <span className="pf-muted text-sm font-normal"> (unconfirmed)</span> : null}
@@ -124,7 +124,7 @@ export default async function AdminUserPage({ params }: { params: Promise<{ id: 
         {posts.items.length === 0 ? (
           <p className="pf-muted">No posts yet.</p>
         ) : (
-          <ul className="pf-card divide-y-2 divide-(--pf-line-soft) overflow-hidden">
+          <ul className="pf-card divide-y divide-(--pf-line-soft) overflow-hidden">
             {posts.items.slice(0, 6).map((p) => (
               <li key={p.id} className="flex items-start gap-3 px-4 py-3">
                 <p className="line-clamp-2 min-w-0 flex-1 [overflow-wrap:anywhere]">{p.body}</p>
@@ -147,7 +147,7 @@ export default async function AdminUserPage({ params }: { params: Promise<{ id: 
         {history.length === 0 ? (
           <p className="pf-muted">No moderation actions involve this user yet.</p>
         ) : (
-          <ol className="pf-card divide-y-2 divide-(--pf-line-soft) overflow-hidden">
+          <ol className="pf-card divide-y divide-(--pf-line-soft) overflow-hidden">
             {history.map((h) => (
               <li key={h.id} className="px-4 py-3">
                 <p className="font-semibold">{ACTION_LABEL[h.action] ?? h.action}</p>

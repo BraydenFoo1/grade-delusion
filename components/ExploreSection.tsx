@@ -10,7 +10,7 @@ const tilts = ["-rotate-1", "rotate-1", "-rotate-[0.5deg]", "rotate-[0.5deg]", "
 /** Homepage discovery section linking to the content pages. */
 export default function ExploreSection() {
   return (
-    <section id="explore" aria-labelledby="explore-title" className="relative overflow-hidden bg-ink py-24 text-paper sm:py-28">
+    <section id="explore" aria-labelledby="explore-title" className="relative overflow-hidden bg-ink py-16 text-paper sm:py-20">
       <Floating className="right-[6%] top-16 hidden md:block" dur={6}>
         <Sparkle className="size-11 text-sun" />
       </Floating>

@@ -123,7 +123,7 @@ export default function DelusionTest() {
   const C = 2 * Math.PI * R;
 
   return (
-    <section id="test" aria-labelledby="test-title" className="relative overflow-hidden bg-volt py-24 text-paper sm:py-32">
+    <section id="test" aria-labelledby="test-title" className="cut-l relative overflow-hidden bg-volt py-16 text-paper sm:py-24">
       <Floating className="left-[6%] top-24 hidden md:block" dur={6}>
         <Sparkle className="size-12 text-sun" />
       </Floating>

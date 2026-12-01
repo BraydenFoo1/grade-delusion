@@ -57,7 +57,7 @@ export default function ExamCountdown({ exams = EXAMS_2027 }: { exams?: readonly
   const ready = state.kind === "unannounced" || now !== null;
 
   return (
-    <section id="countdown" aria-labelledby="countdown-title" className="relative overflow-hidden bg-ink py-24 text-paper sm:py-32">
+    <section id="countdown" aria-labelledby="countdown-title" className="relative overflow-hidden bg-ink py-16 text-paper sm:py-24">
       <div className="mx-auto max-w-5xl px-4 sm:px-6">
         <Reveal className="text-center">
           <Eyebrow n="5b" className="text-paper">

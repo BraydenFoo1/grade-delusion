@@ -48,8 +48,8 @@ export function PlatformHeader({ actor, unread, beta = false }: { actor: Actor |
       <a href="#content" className="sr-only z-[100] rounded-lg bg-(--pf-fg) px-4 py-2 font-bold text-(--pf-bg) focus:not-sr-only focus:fixed focus:left-4 focus:top-4">
         Skip to content
       </a>
-      <header className="sticky top-0 z-40 border-b-2 border-(--pf-line) bg-(--pf-bg)">
-        <div className="mx-auto flex h-16 max-w-6xl items-center gap-2 px-3 sm:gap-3 sm:px-6">
+      <header className="sticky top-0 z-40 border-b border-(--pf-line-soft) bg-(--pf-bg)">
+        <div className="mx-auto flex h-16 max-w-7xl items-center gap-2 px-3 sm:gap-3 sm:px-6">
           <Logo href="/" className="max-[359px]:text-base" />
           <div className="ml-2 flex-1">
             <NavLinks items={nav.desktop} />
@@ -83,7 +83,7 @@ export function PlatformHeader({ actor, unread, beta = false }: { actor: Actor |
 export function PlatformFooter() {
   return (
     <footer className="border-t-2 border-(--pf-line-soft) pb-28 pt-8 md:pb-10">
-      <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-8 gap-y-3 px-4 text-sm sm:px-6">
+      <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-x-8 gap-y-3 px-4 text-sm sm:px-6">
         <p className="pf-muted">
           Grade Delusion™ is just for laughs. Real support comes from{" "}
           <a href="https://gradesolution.com.sg" className="pf-link" rel="noopener">
@@ -123,7 +123,7 @@ export function AnnouncementBanner({ text }: { text: string }) {
   if (!text) return null;
   return (
     <div className="border-b-2 border-(--pf-ink) bg-(--sun) text-(--pf-ink)" role="status">
-      <p className="mx-auto flex max-w-6xl items-center gap-2 px-4 py-2 text-sm font-bold sm:px-6">
+      <p className="mx-auto flex max-w-7xl items-center gap-2 px-4 py-2 text-sm font-bold sm:px-6">
         <Icon name="info" size={18} className="shrink-0" />
         <span className="min-w-0 [overflow-wrap:anywhere]">{text}</span>
       </p>
