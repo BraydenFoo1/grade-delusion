@@ -29,6 +29,7 @@ export default async function AdminLayout({ children }: { children: ReactNode })
       ? ([
           { href: "/admin/moderators", label: "Moderators", icon: "shield" },
           { href: "/admin/audit", label: "Audit log", icon: "clock" },
+          { href: "/admin/reconciliation", label: "Reconciliation", icon: "check" },
           { href: "/admin/settings", label: "Settings", icon: "gear" },
         ] as AdminNavItem[])
       : []),

@@ -79,9 +79,15 @@ export const user = pgTable(
     bio: text("bio"),
     ageConfirmedAt: ts("age_confirmed_at"),
     termsAcceptedAt: ts("terms_accepted_at"),
+    /** Set for admin-created accounts: the initial password is temporary and must be replaced before participating. */
+    mustChangePassword: boolean("must_change_password").notNull().default(false),
+    /** When that temporary password stops working (sign-in is refused afterwards; password reset still works). */
+    temporaryPasswordExpiresAt: ts("temp_password_expires_at"),
   },
   (t) => [
     check("user_role_check", oneOf(t.role, ["user", "moderator", "admin"])),
+    // A temporary password always has a deadline: "must change" without one would never expire.
+    check("user_temp_password_deadline", sql`${t.mustChangePassword} = false or ${t.temporaryPasswordExpiresAt} is not null`),
     check("user_bio_length", sql`${t.bio} is null or char_length(${t.bio}) <= ${sql.raw(String(LIMITS.bioMax))}`),
     index("user_role_idx").on(t.role),
     index("user_created_idx").on(t.createdAt),

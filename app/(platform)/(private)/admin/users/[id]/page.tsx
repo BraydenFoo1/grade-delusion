@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { RoleForm, UserModerationPanel } from "@/components/platform/admin/AdminActions";
+import { VerifyEmailPanel } from "@/components/platform/admin/VerifyEmailPanel";
 import Icon from "@/components/platform/Icon";
 import { Avatar, Notice, StatusBadge, Time } from "@/components/platform/ui";
 import { staffPage } from "@/lib/auth/admin-page";
@@ -104,6 +105,13 @@ export default async function AdminUserPage({ params }: { params: Promise<{ id: 
             <>
               <hr className="pf-hair border-t-2" />
               <RoleForm userId={u.id} role={u.role} canChange={canChangeRole(actor, { id: u.id, role: u.role }, u.role === "user" ? "moderator" : "user")} />
+            </>
+          ) : null}
+          {/* Display only; the server re-checks every one of these conditions. */}
+          {admin && !u.emailVerified && u.role === "user" && u.id !== actor.id ? (
+            <>
+              <hr className="pf-hair border-t-2" />
+              <VerifyEmailPanel userId={u.id} email={u.email} />
             </>
           ) : null}
         </section>

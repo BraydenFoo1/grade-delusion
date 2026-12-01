@@ -306,7 +306,7 @@ describe("review findings: moderation and editing", () => {
   });
 });
 
-describe("Better Auth Infra (Dash) stays out", () => {
+describe("Better Auth Infra (Dash) is contained", () => {
   // Every tracked source / config / env-template file, found by walking the repo root. Generated output,
   // dependencies and local env files are skipped; docs (.md) legitimately explain why Dash is absent.
   const SKIP_DIRS = new Set(["node_modules", ".next", ".git", "out", "coverage", "dist", "build", "playwright-report", "test-results", ".vercel", ".turbo", ".qa", ".impeccable", ".data"]);
@@ -327,16 +327,20 @@ describe("Better Auth Infra (Dash) stays out", () => {
     expect(files.filter((f) => /^(node_modules|\.next)\//.test(f))).toEqual([]);
   });
 
-  it("is not a dependency (including the lockfile), not imported, not called, and no API key is read anywhere", () => {
+  it("is pinned exactly, imported only by lib/auth/create.ts, and its API key is read only by lib/env.ts (server-only)", () => {
     const pkg = JSON.parse(read("package.json"));
-    for (const field of ["dependencies", "devDependencies", "optionalDependencies", "peerDependencies"]) {
-      expect(Object.keys(pkg[field] ?? {}).filter((n) => /better-auth.*infra|infra.*better-auth/.test(n)), field).toEqual([]);
-    }
+    expect(pkg.dependencies["@better-auth/infra"]).toMatch(/^0\.4\.\d+$/); // exact pin: no ^ or ~
     const lock = JSON.parse(read("package-lock.json"));
-    expect(Object.keys(lock.packages ?? {}).filter((n) => /better-auth\/infra|better-auth-infra/.test(n))).toEqual([]);
+    expect(lock.packages["node_modules/@better-auth/infra"].version).toBe(pkg.dependencies["@better-auth/infra"]);
 
-    const offenders = files.filter((f) => /BETTER_AUTH_API_KEY|better-auth\/infra|better-auth-infra|\bdash\s*\(/.test(read(f)));
-    expect(offenders).toEqual([]);
+    const importers = files.filter((f) => /better-auth\/infra|better-auth-infra/.test(read(f)));
+    expect(importers.filter((f) => !/^(package(-lock)?\.json|lib\/auth\/create\.ts|lib\/auth\/infra-surface\.ts|tests\/)/.test(f))).toEqual([]);
+    const keyReaders = files.filter((f) => /process\.env\.BETTER_AUTH_API_KEY/.test(read(f)) && !f.startsWith("tests/"));
+    expect(keyReaders).toEqual(["lib/env.ts"]);
+    // never a browser-visible variable, and no client component touches either module
+    expect(files.filter((f) => /NEXT_PUBLIC_[A-Z_]*API_KEY/.test(read(f)))).toEqual([]);
+    const clientFiles = files.filter((f) => /^["']use client["']/m.test(read(f)));
+    expect(clientFiles.filter((f) => /better-auth\/infra|betterAuthApiKey|infra-surface/.test(read(f)))).toEqual([]);
   });
 });
 

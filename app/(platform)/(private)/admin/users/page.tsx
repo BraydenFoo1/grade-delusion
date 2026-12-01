@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { AddUserForm } from "@/components/platform/admin/AddUserForm";
 import AdminSearch, { qs } from "@/components/platform/admin/AdminSearch";
 import { EmptyState, PageHeader, Pagination } from "@/components/platform/ui";
 import { staffPage } from "@/lib/auth/admin-page";
@@ -33,6 +34,7 @@ export default async function AdminUsersPage({ searchParams }: { searchParams: P
         Find members, then open their page to see their history or take action.{" "}
         {isAdmin(actor.role) ? "You can search by e-mail address too." : "E-mail addresses are masked for moderators."}
       </PageHeader>
+      {isAdmin(actor.role) ? <AddUserForm /> : null}
       <AdminSearch action="/admin/users" q={q} placeholder={isAdmin(actor.role) ? "Search by name or e-mail" : "Search by name"} keep={{ state: state === "all" ? undefined : state, role }} />
       <div className="flex flex-wrap items-center justify-between gap-3">
         <nav aria-label="Account state" className="flex flex-wrap gap-2">

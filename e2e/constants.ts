@@ -12,3 +12,15 @@ export const E2E_USERS = [
   { key: "fan", name: "Fiona Fan", email: "fan@e2e.test", role: "user" },
 ] as const;
 export type E2EUserKey = (typeof E2E_USERS)[number]["key"];
+
+/** Extra accounts for the admin-account specs, created by scripts/e2e-seed.ts (never signed in during setup). */
+export const E2E_FIXTURES = {
+  /** An unverified member the manual-verification spec verifies. */
+  pending: { name: "Pia Pending", email: "pending@e2e.test" },
+  /** An unverified member the spec only opens, cancels and fails to verify. */
+  pendingCancel: { name: "Cal Cancel", email: "cancel@e2e.test" },
+  /** An unverified MODERATOR: manual verification must not be offered for staff. */
+  pendingStaff: { name: "Una Unverified", email: "unverified-mod@e2e.test" },
+  /** Created through the admin service, then its temporary password deadline moved into the past. */
+  expiredTemp: { name: "Exa Expired", email: "expired@e2e.test", password: "Expired-temp-password-1!" },
+} as const;

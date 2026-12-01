@@ -12,10 +12,12 @@ const strictTransport = !dev && !localHttp;
 // User-written text is only ever rendered by React as text, never as HTML.
 const csp = [
   "default-src 'self'",
-  `script-src 'self' 'unsafe-inline'${dev ? " 'unsafe-eval'" : ""}`,
+  `script-src 'self' 'unsafe-inline' https://www.google.com/recaptcha/ https://www.gstatic.com/recaptcha/${dev ? " 'unsafe-eval'" : ""}`,
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data: blob:",
   "font-src 'self' data:",
+  // reCAPTCHA v2 (sign-up page): its challenge runs in a Google iframe.
+  "frame-src https://www.google.com/recaptcha/ https://recaptcha.google.com/recaptcha/",
   `connect-src 'self'${dev ? " ws: wss:" : ""}`,
   "frame-ancestors 'none'",
   "base-uri 'self'",

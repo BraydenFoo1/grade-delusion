@@ -5,7 +5,7 @@ import type { TestDb } from "./db";
 
 export const BASE_URL = "http://localhost:3000";
 
-export function createTestAuth(db: TestDb, opts: { rateLimit?: boolean } = {}) {
+export function createTestAuth(db: TestDb, opts: { rateLimit?: boolean; infraApiKey?: string; requireSignUpProof?: boolean } = {}) {
   const mails: Mail[] = [];
   const auth: Auth = createAuth({
     db: db as unknown as AppDb,
@@ -13,6 +13,8 @@ export function createTestAuth(db: TestDb, opts: { rateLimit?: boolean } = {}) {
     secret: "test-secret-test-secret-test-secret-123456",
     production: false,
     rateLimitEnabled: opts.rateLimit ?? false,
+    infraApiKey: opts.infraApiKey,
+    requireSignUpProof: opts.requireSignUpProof,
     sendMail: (m) => {
       mails.push(m);
     },

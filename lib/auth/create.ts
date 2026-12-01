@@ -15,8 +15,9 @@
 import { and, count, eq } from "drizzle-orm";
 import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
-import { APIError } from "better-auth/api";
+import { APIError, createAuthMiddleware, getSessionFromCtx } from "better-auth/api";
 import { nextCookies } from "better-auth/next-js";
+import { dash } from "@better-auth/infra";
 import { admin } from "better-auth/plugins";
 import type { AppDb } from "../db/types";
 import { account, rateLimit, session, user, verification } from "../db/schema";
@@ -24,6 +25,8 @@ import { existingAccountEmail, resetPasswordEmail, verificationEmail, type Mail 
 import { LIMITS } from "../platform/constants";
 import { displayName } from "../platform/validation";
 import { recordAudit } from "../services/audit";
+import { INFRA_ALLOWED_PATHS } from "./infra-surface";
+import { hasSignUpProof } from "./signup-proof";
 
 export type AuthDeps = {
   db: AppDb;
@@ -36,7 +39,20 @@ export type AuthDeps = {
   sendMail: (mail: Mail) => void | Promise<void>;
   /** Enable the Next.js cookie plugin so server actions can set session cookies. Off in unit tests. */
   nextCookies?: boolean;
+  /**
+   * Better Auth Infrastructure (Dash) API key, from BETTER_AUTH_API_KEY. Server-only. When absent the dash() plugin is
+   * not installed. When present only the allowlisted routes in infra-surface.ts are reachable over HTTP.
+   */
+  infraApiKey?: string;
+  /**
+   * Refuse /sign-up/email unless the caller is inside `withSignUpProof` (i.e. signUpAction, after its CAPTCHA check).
+   * On for the real app (lib/auth/index.ts). Off for tests, the e2e seed script and tools that build their own instance.
+   */
+  requireSignUpProof?: boolean;
 };
+
+/** Better Auth routes that act on the caller's existing session: where an expired temporary password must be refused. */
+const TEMP_PASSWORD_GUARDED_PATHS = new Set(["/get-session", "/change-password", "/delete-user", "/list-sessions", "/revoke-session", "/revoke-sessions", "/revoke-other-sessions"]);
 
 /** HTTP routes that must not be reachable from the browser. Server-side `auth.api.*` calls are unaffected. */
 export const DISABLED_PATHS = [
@@ -73,9 +89,23 @@ export const DISABLED_PATHS = [
   "/admin/update-user",
 ] as const;
 
+/** Every non-parameterised route the infra plugin registers, minus the allowlist, as Better Auth `disabledPaths`. */
+function infraDisabledPaths(infra: ReturnType<typeof dash>): string[] {
+  const paths = Object.values(infra.endpoints as Record<string, { path?: string }>)
+    .map((e) => e.path)
+    .filter((p): p is string => typeof p === "string" && !p.includes(":"));
+  return paths.filter((p) => !INFRA_ALLOWED_PATHS.includes(p));
+}
+
 export function createAuth(deps: AuthDeps) {
   const { db } = deps;
   const origins = [deps.baseURL, ...(deps.trustedOrigins ?? [])];
+  // Passed explicitly (never left to the plugin's own env lookup) so the key has exactly one, server-side source.
+  const infra = deps.infraApiKey ? dash({ apiKey: deps.infraApiKey }) : null;
+
+  /** A real password change (change-password or reset) ends the temporary-password state. */
+  const clearTemporaryPassword = (userId: string) =>
+    db.update(user).set({ mustChangePassword: false, temporaryPasswordExpiresAt: null }).where(eq(user.id, userId));
 
   return betterAuth({
     appName: "Grade Delusion",
@@ -83,7 +113,7 @@ export function createAuth(deps: AuthDeps) {
     secret: deps.secret,
     trustedOrigins: origins,
     telemetry: { enabled: false },
-    disabledPaths: [...DISABLED_PATHS],
+    disabledPaths: [...DISABLED_PATHS, ...(infra ? infraDisabledPaths(infra) : [])],
 
     database: drizzleAdapter(db, {
       provider: "pg",
@@ -99,6 +129,9 @@ export function createAuth(deps: AuthDeps) {
       revokeSessionsOnPasswordReset: true,
       sendResetPassword: async ({ user: u, url }) => {
         await deps.sendMail(resetPasswordEmail({ to: u.email, name: u.name, url }));
+      },
+      onPasswordReset: async ({ user: u }) => {
+        await clearTemporaryPassword(u.id);
       },
       // Someone signing up with an existing address learns nothing on screen; the owner gets an e-mail instead.
       onExistingUserSignUp: async ({ user: u }) => {
@@ -121,6 +154,9 @@ export function createAuth(deps: AuthDeps) {
         bio: { type: "string", required: false, input: false },
         ageConfirmedAt: { type: "date", required: false, input: false },
         termsAcceptedAt: { type: "date", required: false, input: false },
+        // Admin-created accounts start on a temporary password. Never client-settable.
+        mustChangePassword: { type: "boolean", required: false, defaultValue: false, input: false },
+        temporaryPasswordExpiresAt: { type: "date", required: false, input: false },
       },
       changeEmail: { enabled: false },
       deleteUser: {
@@ -172,16 +208,84 @@ export function createAuth(deps: AuthDeps) {
       defaultCookieAttributes: { httpOnly: true, sameSite: "lax", secure: deps.production },
     },
 
+    hooks: {
+      // Temporary-password accounts, enforced on Better Auth's OWN routes (our server actions are covered by actorOrThrow):
+      //  - once the deadline has passed, any session they still hold is deleted and the request is refused, so an old
+      //    session can't be used to keep or take over the account;
+      //  - while the password is still temporary, a password change always revokes the other sessions, whatever the
+      //    client asked for.
+      before: createAuthMiddleware(async (ctx) => {
+        // Public registration only ever happens through signUpAction, after the CAPTCHA. Admin-created accounts use
+        // /admin/create-user (createUser), which is a different route and is not affected.
+        if (deps.requireSignUpProof && ctx.path === "/sign-up/email" && !hasSignUpProof()) {
+          throw new APIError("FORBIDDEN", { code: "CAPTCHA_REQUIRED", message: "Sign-up must go through the sign-up form." });
+        }
+        if (!TEMP_PASSWORD_GUARDED_PATHS.has(ctx.path) || !ctx.headers?.get("cookie")) return;
+        const current = await getSessionFromCtx(ctx, { disableRefresh: true });
+        const u = current?.user as { id: string; mustChangePassword?: boolean | null; temporaryPasswordExpiresAt?: Date | string | null } | undefined;
+        if (!u?.mustChangePassword) return;
+        const deadline = u.temporaryPasswordExpiresAt ? new Date(u.temporaryPasswordExpiresAt).getTime() : null;
+        if (deadline !== null && deadline <= Date.now()) {
+          await db.delete(session).where(eq(session.userId, u.id));
+          if (ctx.path === "/get-session") return ctx.json(null);
+          throw new APIError("UNAUTHORIZED", { code: "TEMPORARY_PASSWORD_EXPIRED", message: "Your temporary password has expired. Use “Forgot password” to choose a new one." });
+        }
+        if (ctx.path === "/change-password" && (ctx.body as { revokeOtherSessions?: unknown } | undefined)?.revokeOtherSessions !== true) {
+          return { context: { ...ctx, body: { ...(ctx.body as object), revokeOtherSessions: true } } };
+        }
+      }),
+    },
+
     databaseHooks: {
+      account: {
+        update: {
+          // Any real password change (change-password, reset-password) ends the "temporary password" state.
+          // (change-password updates one account row and lands here; reset-password uses a bulk update, so it is
+          // handled by onPasswordReset below.)
+          after: async (a) => {
+            if (a?.providerId === "credential" && a.userId && typeof a.password === "string") {
+              await clearTemporaryPassword(a.userId);
+            }
+          },
+        },
+      },
+      session: {
+        create: {
+          // Runs only after the password was verified, so an expired temporary password isn't disclosed to guessers.
+          before: async (sess) => {
+            const [u] = await db
+              .select({ must: user.mustChangePassword, exp: user.temporaryPasswordExpiresAt })
+              .from(user)
+              .where(eq(user.id, sess.userId))
+              .limit(1);
+            if (u?.must && u.exp && u.exp.getTime() <= Date.now()) {
+              throw new APIError("FORBIDDEN", {
+                code: "TEMPORARY_PASSWORD_EXPIRED",
+                message: "Your temporary password has expired. Use “Forgot password” to choose a new one.",
+              });
+            }
+          },
+        },
+      },
       user: {
         create: {
-          // Last line of defence: whatever path creates a user, the name is valid and consent is recorded.
+          // Last line of defence: whatever path creates a user, the name is valid. The age/terms timestamps are the
+          // person's own declarations (the sign-up checkboxes), so they are stamped for sign-up and ONLY left empty when
+          // the server explicitly passes null (admin-created accounts: the person confirms on first sign-in). A client
+          // can't use that: these fields are input:false, so a request can't set them at all.
           before: async (u) => {
             const name = displayName.safeParse(u.name);
             if (!name.success) throw new APIError("BAD_REQUEST", { message: name.error.issues[0]?.message ?? "Invalid display name." });
             const now = new Date();
+            const personal = u as { ageConfirmedAt?: unknown; termsAcceptedAt?: unknown };
             return {
-              data: { ...u, name: name.data, email: u.email.trim().toLowerCase(), ageConfirmedAt: now, termsAcceptedAt: now },
+              data: {
+                ...u,
+                name: name.data,
+                email: u.email.trim().toLowerCase(),
+                ageConfirmedAt: personal.ageConfirmedAt === null ? null : now,
+                termsAcceptedAt: personal.termsAcceptedAt === null ? null : now,
+              },
             };
           },
         },
@@ -194,6 +298,7 @@ export function createAuth(deps: AuthDeps) {
         adminRoles: ["admin"],
         bannedUserMessage: "Your account has been suspended. If you think this is a mistake, contact the Grade Delusion team.",
       }),
+      ...(infra ? [infra] : []),
       ...(deps.nextCookies ? [nextCookies()] : []), // must be last
     ],
   });

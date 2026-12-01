@@ -19,6 +19,7 @@
     "retention:purge": "tsx scripts/purge-rejected.ts"
   },
   "dependencies": {
+    "@better-auth/infra": "0.4.31",
     "@neondatabase/serverless": "^1.2.0",
     "better-auth": "^1.7.18",
     "drizzle-orm": "^0.45.4",

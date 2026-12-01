@@ -63,6 +63,16 @@ export function extraTrustedOrigins(): string[] {
   return [...new Set([...explicit, ...vercel])];
 }
 
+/**
+ * Better Auth Infrastructure (Dash) API key. SERVER ONLY: never expose it to the browser, never prefix it
+ * NEXT_PUBLIC_. Unset means the dash() plugin is not installed at all. See lib/auth/infra-surface.ts for the
+ * deliberately narrow route allowlist that applies when it is set.
+ */
+export function betterAuthApiKey(): string | undefined {
+  const v = process.env.BETTER_AUTH_API_KEY?.trim();
+  return v ? v : undefined;
+}
+
 export const resendApiKey = () => process.env.RESEND_API_KEY?.trim() || undefined;
 /**
  * The From address. In production it must be set explicitly and be a real sender on a domain verified in Resend:
@@ -103,3 +113,22 @@ export const pgliteDir = () => process.env.GD_PGLITE_DIR?.trim() || ".data/pglit
 
 /** Where the development e-mail outbox lives (development only). */
 export const outboxDir = () => process.env.GD_OUTBOX_DIR?.trim() || ".data/outbox";
+
+/**
+ * Google reCAPTCHA v2 ("I'm not a robot" checkbox) keys. The site key is public by design (it is rendered into the
+ * sign-up page, read here on the server at request time, so it needs no NEXT_PUBLIC_ prefix and no rebuild). The
+ * secret key is SERVER ONLY: it is read only by lib/security/recaptcha.ts and never reaches the browser.
+ */
+export const recaptchaSiteKey = () => process.env.RECAPTCHA_SITE_KEY?.trim() || undefined;
+export const recaptchaSecretKey = () => process.env.RECAPTCHA_SECRET_KEY?.trim() || undefined;
+
+/**
+ * Test-only stand-in for Google, so end-to-end tests can register without any external request. It needs ALL of:
+ * GD_CAPTCHA_TEST_MODE=1, the explicit local-machine override (GD_LOCAL=1), and no Vercel environment at all.
+ * Vercel always sets VERCEL, so on any deployment (Production or Preview) this is false whatever else is configured.
+ */
+export const captchaTestMode = () =>
+  process.env.GD_CAPTCHA_TEST_MODE === "1" && process.env.GD_LOCAL === "1" && !process.env.VERCEL && !process.env.VERCEL_ENV;
+
+/** True when public sign-up can verify a CAPTCHA at all (real keys, or the isolated local test mode). */
+export const captchaConfigured = () => captchaTestMode() || Boolean(recaptchaSiteKey() && recaptchaSecretKey());

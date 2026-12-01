@@ -8,12 +8,14 @@ import { authClient } from "@/lib/auth/client";
 import { LIMITS } from "@/lib/platform/constants";
 import { safeNext } from "@/lib/platform/redirect";
 import { Button, Field, Notice, describe } from "../ui";
+import { RecaptchaBox } from "./RecaptchaBox";
 
 /** Map Better Auth's error shapes to messages that say what happened and what to do next. */
 function authMessage(error: { status?: number; code?: string; message?: string } | null | undefined): string {
   if (!error) return "";
   if (error.status === 429) return "Too many attempts. Wait a minute and try again.";
   if (error.status === 401) return "That e-mail and password don't match. Check them and try again.";
+  if (error.code === "TEMPORARY_PASSWORD_EXPIRED") return "Your temporary password has expired. Use “Forgot password” below to choose a new one.";
   if (error.code === "BANNED_USER") return "This account is suspended. If you think that's a mistake, e-mail the Grade Delusion team.";
   return error.message || "Something went wrong. Please try again.";
 }
@@ -78,7 +80,8 @@ export function SignInForm({ next, notice }: { next?: string; notice?: "reset" |
     setUnverified(false);
     const { error: err } = await authClient.signIn.email({ email: email.trim(), password, callbackURL: destination });
     if (err) {
-      if (err.status === 403 && err.code !== "BANNED_USER") setUnverified(true); // e-mail not verified: a fresh link was sent
+      // e-mail not verified: a fresh link was sent. (Bans and expired admin-issued temporary passwords are also 403s.)
+      if (err.status === 403 && err.code !== "BANNED_USER" && err.code !== "TEMPORARY_PASSWORD_EXPIRED") setUnverified(true);
       else setError(authMessage(err));
       setBusy(false);
       return;
@@ -125,13 +128,15 @@ export function SignInForm({ next, notice }: { next?: string; notice?: "reset" |
   );
 }
 
-export function SignUpForm() {
+export function SignUpForm({ siteKey, captchaTestMode }: { siteKey?: string; captchaTestMode?: boolean }) {
   const router = useRouter();
   const id = useId();
   const [form, setForm] = useState({ name: "", email: "", password: "", ageConfirmed: false, termsAccepted: false, website: "" });
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [fields, setFields] = useState<Record<string, string>>({});
+  const [captchaToken, setCaptchaToken] = useState<string | null>(null);
+  const [captchaReset, setCaptchaReset] = useState(0);
   const set = <K extends keyof typeof form>(k: K, v: (typeof form)[K]) => setForm((f) => ({ ...f, [k]: v }));
 
   async function onSubmit(e: FormEvent) {
@@ -139,7 +144,12 @@ export function SignUpForm() {
     setBusy(true);
     setError("");
     setFields({});
-    const res = await signUpAction(form);
+    if (!captchaToken) {
+      setFields({ captcha: "Please tick “I’m not a robot” first." });
+      setBusy(false);
+      return;
+    }
+    const res = await signUpAction({ ...form, captchaToken });
     if (res.ok) {
       router.push("/check-email");
       return;
@@ -147,6 +157,9 @@ export function SignUpForm() {
     setError(res.error.message);
     setFields(res.error.fieldErrors ?? {});
     setBusy(false);
+    // A token is single-use: whatever went wrong, they tick again for the next attempt.
+    setCaptchaToken(null);
+    setCaptchaReset((n) => n + 1);
   }
 
   return (
@@ -230,6 +243,8 @@ export function SignUpForm() {
         </label>
         {fields.termsAccepted ? <p className="pf-error-text text-sm font-semibold">{fields.termsAccepted}</p> : null}
       </fieldset>
+
+      <RecaptchaBox siteKey={siteKey} testMode={captchaTestMode} resetKey={captchaReset} onToken={setCaptchaToken} error={fields.captcha} />
 
       <Button type="submit" variant="primary" loading={busy} className="w-full">
         {busy ? "Creating your account…" : "Create account"}

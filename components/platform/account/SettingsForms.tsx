@@ -2,9 +2,10 @@
 
 import { useRouter } from "next/navigation";
 import { useEffect, useId, useState, type FormEvent } from "react";
-import { updateProfileAction } from "@/app/actions/account";
+import { confirmConsentAction, updateProfileAction } from "@/app/actions/account";
 import { authClient } from "@/lib/auth/client";
 import { LIMITS } from "@/lib/platform/constants";
+import Link from "next/link";
 import { Button, Field, Notice, describe } from "../ui";
 
 export function ProfileForm({ name, bio }: { name: string; bio: string }) {
@@ -50,7 +51,66 @@ export function ProfileForm({ name, bio }: { name: string; bio: string }) {
   );
 }
 
+/**
+ * First sign-in of an admin-created account: the person themselves confirms they are 13 or older and accept the Terms
+ * and Privacy Policy (an admin can't declare that for them). Same two statements as sign-up.
+ */
+export function ConsentForm() {
+  const router = useRouter();
+  const id = useId();
+  const [form, setForm] = useState({ ageConfirmed: false, termsAccepted: false });
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const [fields, setFields] = useState<Record<string, string>>({});
+
+  async function submit(e: FormEvent) {
+    e.preventDefault();
+    setBusy(true);
+    setError("");
+    setFields({});
+    const res = await confirmConsentAction(form);
+    setBusy(false);
+    if (!res.ok) {
+      setError(res.error.message);
+      setFields(res.error.fieldErrors ?? {});
+      return;
+    }
+    router.push("/dashboard");
+    router.refresh();
+  }
+
+  return (
+    <form onSubmit={submit} className="space-y-4">
+      {error ? <Notice tone="error">{error}</Notice> : null}
+      <label className="flex items-start gap-3 text-[0.9375rem]">
+        <input id={`${id}-age`} type="checkbox" checked={form.ageConfirmed} onChange={(e) => setForm({ ...form, ageConfirmed: e.target.checked })} required className="mt-1 size-5 shrink-0 accent-(--hot)" />
+        <span>I&apos;m 13 or older.</span>
+      </label>
+      {fields.ageConfirmed ? <p className="pf-error-text text-sm font-semibold">{fields.ageConfirmed}</p> : null}
+      <label className="flex items-start gap-3 text-[0.9375rem]">
+        <input id={`${id}-terms`} type="checkbox" checked={form.termsAccepted} onChange={(e) => setForm({ ...form, termsAccepted: e.target.checked })} required className="mt-1 size-5 shrink-0 accent-(--hot)" />
+        <span>
+          I agree to the{" "}
+          <Link href="/terms" className="pf-link" target="_blank">
+            Terms
+          </Link>{" "}
+          and{" "}
+          <Link href="/privacy" className="pf-link" target="_blank">
+            Privacy Policy
+          </Link>
+          , including the community rules.
+        </span>
+      </label>
+      {fields.termsAccepted ? <p className="pf-error-text text-sm font-semibold">{fields.termsAccepted}</p> : null}
+      <Button type="submit" loading={busy}>
+        Confirm and continue
+      </Button>
+    </form>
+  );
+}
+
 export function PasswordForm() {
+  const router = useRouter();
   const id = useId();
   const [current, setCurrent] = useState("");
   const [next, setNext] = useState("");
@@ -69,6 +129,7 @@ export function PasswordForm() {
     setCurrent("");
     setNext("");
     setDone(true);
+    router.refresh(); // an admin-created account moves on to the next step now
   }
 
   return (

@@ -1,7 +1,7 @@
 import "server-only";
 
 import { getDb } from "../db/client";
-import { assertProductionEmailConfig, authRateLimitEnabled, authSecret, baseUrl, extraTrustedOrigins, isProduction } from "../env";
+import { assertProductionEmailConfig, authRateLimitEnabled, authSecret, baseUrl, betterAuthApiKey, extraTrustedOrigins, isProduction } from "../env";
 import { sendMailInBackground } from "../email/send";
 import { createAuth, type Auth } from "./create";
 
@@ -23,6 +23,8 @@ export function getAuth(): Promise<Auth> {
       rateLimitEnabled: authRateLimitEnabled(),
       sendMail: (mail) => sendMailInBackground(mail),
       nextCookies: true,
+      infraApiKey: betterAuthApiKey(),
+      requireSignUpProof: true,
     });
   })().catch((err) => {
     globalForAuth.__gradeDelusionAuth = undefined;
