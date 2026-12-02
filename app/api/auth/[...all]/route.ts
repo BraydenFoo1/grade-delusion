@@ -1,6 +1,7 @@
 import { toNextJsHandler } from "better-auth/next-js";
 import { getAuth } from "@/lib/auth";
-import { isBlockedInfraPath } from "@/lib/auth/infra-surface";
+import { infraSecrets, isBlockedInfraPath, isScrubbedInfraPath, scrubInfraResponse } from "@/lib/auth/infra-surface";
+import { betterAuthApiKey } from "@/lib/env";
 import { isPublicBeta } from "@/lib/platform/mode";
 
 // Better Auth's HTTP API (sign-in, sign-out, verify-email, password reset…).
@@ -19,9 +20,12 @@ const notFound = () => new Response(null, { status: 404, headers: { "Cache-Contr
 // Checked before getAuth(), so a blocked request never builds the auth instance or touches the database.
 const blocked = (request: Request) => isPublicBeta() || isBlockedInfraPath(new URL(request.url).pathname);
 
+// The allowed /dash/config route echoes plugin options, which include the API key: its response is rebuilt without it
+// (and fails closed), see scrubInfraResponse.
 export async function GET(request: Request) {
   if (blocked(request)) return notFound();
-  return (await handlers()).GET(request);
+  const res = await (await handlers()).GET(request);
+  return isScrubbedInfraPath(new URL(request.url).pathname) ? scrubInfraResponse(res, infraSecrets(betterAuthApiKey())) : res;
 }
 
 export async function POST(request: Request) {

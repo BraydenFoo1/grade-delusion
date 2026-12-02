@@ -342,6 +342,18 @@ describe("Better Auth Infra (Dash) is contained", () => {
     const clientFiles = files.filter((f) => /^["']use client["']/m.test(read(f)));
     expect(clientFiles.filter((f) => /better-auth\/infra|betterAuthApiKey|infra-surface/.test(read(f)))).toEqual([]);
   });
+
+  it("exposes only two read-only routes, and the config route's response always goes through the scrubber", () => {
+    const surface = read("lib/auth/infra-surface.ts");
+    expect(surface).toMatch(/INFRA_ALLOWED_PATHS: readonly string\[\] = \["\/dash\/validate", "\/dash\/config"\]/);
+    expect(surface).toMatch(/INFRA_SCRUBBED_PATHS: readonly string\[\] = \["\/dash\/config"\]/);
+    const route = read("app/api/auth/[...all]/route.ts");
+    expect(route).toMatch(/isBlockedInfraPath/);
+    expect(route).toMatch(/isScrubbedInfraPath/);
+    expect(route).toMatch(/scrubInfraResponse/);
+    // only the route handler may build a response from the plugin's config body; nothing else reads infra routes
+    expect(files.filter((f) => /scrubInfraResponse/.test(read(f)) && !/^(lib\/auth\/infra-surface\.ts|app\/api\/auth\/\[\.\.\.all\]\/route\.ts|tests\/)/.test(f))).toEqual([]);
+  });
 });
 
 describe("housekeeping removes only what is expired", () => {
