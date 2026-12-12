@@ -10,6 +10,6 @@ export default function robots(): MetadataRoute.Robots {
         allow: "/",
       },
     ],
-  url: "https://www.gradedelusion.tech",
+    sitemap: `${site.url}/sitemap.xml`,
   };
 }
