@@ -9,7 +9,7 @@ export const site = {
   homeTitle: "Grade Delusion | Student Memes & Delusions",
   description:
     "Grade Delusion is a student meme, humour and interactive entertainment project: student memes, a delusion generator and a very unscientific delusion test.",
-  url: "https://grade-delusion.vercel.app",
+  url: "https://www.gradedelusion.tech",
   handle: "@gradedelusion",
   email: "gradedelusion.sg@gmail.com",
   gradeSolutionName: "Grade Solution Learning Centre",

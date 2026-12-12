@@ -6,7 +6,7 @@ Grade Delusion is a student-focused entertainment and digital media brand built 
 
 From exam stress and study struggles to academic confidence and questionable decisions, Grade Delusion turns everyday student experiences into memes, jokes, content and interactive experiences.
 
-🌐 **Website:** https://grade-delusion.vercel.app/
+🌐 **Website:** https://www.gradedelusion.tech/
 
 ---
 
@@ -54,7 +54,7 @@ The website contains hidden interactive Easter eggs for people willing to look c
 
 Visit the live website:
 
-**https://grade-delusion.vercel.app/**
+**https://www.gradedelusion.tech/**
 
 Explore:
 
