@@ -6,7 +6,7 @@ import { business, legal, site } from "@/lib/site";
 
 export const metadata: Metadata = pageMetadata({
   title: "Terms of Use",
-  description: "The rules for using Grade Delusion, joining the community and sending us memes.",
+  description: "The rules for using Grade Delusion, joining the community and submitting posts.",
   path: legal.terms,
 });
 
@@ -17,6 +17,7 @@ const contact = <a href={`mailto:${business.dpoEmail}`}>{business.dpoEmail}</a>;
 
 const fonts = [
   { name: "Anton", by: "The Anton Project Authors", license: "SIL Open Font License 1.1", file: "/licenses/Anton-OFL.txt" },
+  { name: "Literata", by: "The Literata Project Authors", license: "SIL Open Font License 1.1", file: "/licenses/Literata-OFL.txt" },
   { name: "Caveat", by: "The Caveat Project Authors", license: "SIL Open Font License 1.1", file: "/licenses/Caveat-OFL.txt" },
   {
     name: "Space Grotesk",
@@ -39,7 +40,7 @@ export default function TermsPage() {
               those terms apply only if and when they open.{" "}
             </>
           ) : null}
-          The rules for using Grade Delusion™ and sending us your memes. By using this website, you agree to these
+          The rules for using Grade Delusion™ and posting in our community. By using this website, you agree to these
           terms.
         </>
       }
@@ -48,13 +49,9 @@ export default function TermsPage() {
           <li>Everything here is a joke. None of it is real academic, medical or professional advice.</li>
           <li>Share our memes with friends, but don&apos;t pass them off as your own or use them commercially.</li>
           <li>
-            If you send us a meme, it must be yours, it must be kind, and we can post it. You can ask us to take it down
-            any time.
+            Submissions are made through the Community feature, not by email. What you post must be yours and kind.
           </li>
-          <li>
-            Community accounts are for people aged 13 and over. Under 13? Don&apos;t sign up, and get a parent or
-            guardian&apos;s OK before emailing us anything.
-          </li>
+          <li>Community accounts are for people aged 13 and over. Under 13? Please don&apos;t sign up.</li>
           <li>
             Posts in the community are read by a moderator first. Be kind, and don&apos;t share personal details. We
             can remove content and suspend accounts that break the rules.
@@ -94,13 +91,19 @@ export default function TermsPage() {
         The text, memes, illustrations, design and the Grade Delusion™ name and logo belong to Grade Delusion. You
         may share links and screenshots for personal, non-commercial use, as long as you don&apos;t edit them to mislead
         anyone and you credit Grade Delusion™ ({site.handle}). Please don&apos;t reuse our content commercially, sell it,
-        or present it as your own without our written permission. If we forsee any of these, we would not hesitate to take legal action.
+        or present it as your own without our written permission. If we foresee any of these, we would not hesitate to take legal action.
       </p>
 
       <h2 id="submissions">4. Submission rules</h2>
       <p>
-        When you email us a meme, idea or other content (a &quot;submission&quot;), you confirm and agree to the
-        following:
+        Community submissions must be made through the official <a href="/community">Community</a> feature, using your
+        own account. Submissions sent by email are not accepted as community submissions and may not be reviewed or
+        published. You can still email us with questions, feedback or data requests. Accounts are only for people aged
+        13 and over, so you must be 13 or older to submit. A parent or guardian&apos;s permission does not change that.
+      </p>
+      <p>
+        Every submission follows the community rules and moderation in <a href="#community">section 5</a>. When you
+        submit something, you confirm and agree to the following:
       </p>
       <ul>
         <li>
@@ -108,31 +111,28 @@ export default function TermsPage() {
         </li>
         <li>
           <strong>It respects other people.</strong> It doesn&apos;t include anyone else&apos;s name, face, school
-          details, private messages or other personal data without their permission, and it doesn&apos;t target,
-          bully or embarrass a real student, teacher or school.
+          details, private messages or other personal data, and it doesn&apos;t target, bully or embarrass a real
+          student, teacher or school.
         </li>
         <li>
           <strong>It&apos;s appropriate.</strong> Nothing hateful, sexual, violent, illegal or defamatory.
         </li>
         <li>
-          <strong>Permission to post.</strong> You give us a free, non-exclusive permission to post, crop, caption and
-          share your submission on our website and social media. You keep ownership of it.
-        </li>
-        <li>
-          <strong>Credit.</strong> Tell us how you&apos;d like to be credited (for example, your handle) or whether you
-          want to stay anonymous. We&apos;ll follow your choice.
-        </li>
-        <li>
-          <strong>Takedown any time.</strong> Ask us at {contact} and we&apos;ll remove it from our website and accounts
-          within 30 days. See the <a href={`${legal.privacy}#your-rights`}>data request steps</a>.
-        </li>
-        <li>
-          <strong>Under 13?</strong> You need a parent or guardian&apos;s permission before sending us anything.
+          <strong>Takedown any time.</strong> You can delete your own post in the app, or ask us at {contact} and
+          we&apos;ll remove it from our website and accounts within 30 days. See the{" "}
+          <a href={`${legal.privacy}#your-rights`}>data request steps</a>.
         </li>
       </ul>
       <p>
-        We don&apos;t pay for submissions, we don&apos;t have to post every submission, and we may decline or remove
+        We don&apos;t pay for submissions, we don&apos;t have to publish every submission, and we may decline or remove
         content at our discretion.
+      </p>
+      <p>
+        <strong>Content you emailed us before.</strong> If you emailed us content before this change, you still own it,
+        the free, non-exclusive permission you gave us to post, crop, caption and share it on our website and social
+        media still applies, and we&apos;ll keep following your choice of credit or anonymity. The same takedown process
+        applies: ask us at {contact} and we&apos;ll remove it from our website and accounts within 30 days. See the{" "}
+        <a href={`${legal.privacy}#your-rights`}>data request steps</a>.
       </p>
 
       <h2 id="community">5. Accounts and the community</h2>
@@ -184,7 +184,7 @@ export default function TermsPage() {
       <h2 id="respect">6. Using the site respectfully</h2>
       <p>
         Don&apos;t use Grade Delusion™ content to bully or harass anyone, and don&apos;t try to disrupt, hack or misuse
-        the website. If we catch anyone misusing the wbesite, we would not hesitate to ban the user's IP address which may affect others, so please do not attempt to misuse it as we take it very seriously. Furthermore, it is a punishable offence under the Computer Misuse Act (CMA)
+        the website. If we catch anyone misusing the website, we would not hesitate to ban the user's IP address which may affect others, so please do not attempt to misuse it as we take it very seriously. Furthermore, it is a punishable offence under the Computer Misuse Act (CMA)
       </p>
 
       <h2 id="links">7. Links to other sites</h2>

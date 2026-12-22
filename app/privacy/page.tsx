@@ -51,6 +51,7 @@ export default function PrivacyPage() {
             name you choose, and set one sign-in cookie.
           </li>
           <li>Every post is read by a human moderator before anyone else can see it.</li>
+          <li>Submissions are made in the community, not by email.</li>
           <li>We never sell your data.</li>
           <li>You can delete your account yourself, any time, in Settings.</li>
           <li>
@@ -174,21 +175,32 @@ export default function PrivacyPage() {
         required.
       </p>
 
-      <h2 id="emails">5. When you email us or send a submission</h2>
+      <h2 id="emails">5. When you submit a post or email us</h2>
+      <h3>Community submissions</h3>
       <p>
-        If you email us (for example, to send a meme for us to feature), we receive your email address, your name if you
-        include it, your message and any files you attach. We use this only to:
+        Community submissions are made only through the <a href="/community">Community</a> feature, with an account. We
+        do not accept community submissions by email.
       </p>
+      <p>When you submit a post, we store:</p>
       <ul>
-        <li>reply to you;</li>
-        <li>consider your submission and, if you&apos;ve agreed, post it on our website or social media; and</li>
-        <li>credit you the way you asked, or keep you anonymous.</li>
+        <li>your text and the category you chose;</li>
+        <li>which account sent it, when you sent it and, if you edit it, when;</li>
+        <li>whether it is waiting for review, approved, not approved or removed; and</li>
+        <li>who moderated it, when, and any note the moderator wrote to you.</li>
       </ul>
       <p>
-        Please don&apos;t send us other people&apos;s personal data, such as names, photos, faces, school details or
-        screenshots of private chats, unless they&apos;ve agreed. We remove identifying details before posting anything.
-        See the{" "}
-        <a href={`${legal.terms}#submissions`}>submission rules</a> in our Terms of Use.
+        We also count how often your account submits, to limit spam. A moderator reads it before anyone else can see it,
+        and an edited post goes back for review. If it is approved, anyone can see it, including people without an
+        account, together with your display name. Please don&apos;t put personal details about yourself or anyone else
+        in a post. See the <a href={`${legal.terms}#submissions`}>submission rules</a> in our Terms of Use.
+      </p>
+      <h3>Emailing us</h3>
+      <p>
+        You are still welcome to email us with questions, feedback or data requests. We receive your email address, your
+        name if you include it, your message and any files you attach, and we use them only to reply to you and deal
+        with what you asked. If you emailed us content before we stopped accepting submissions that way, we continue to
+        use it only as you agreed, crediting you the way you asked or keeping you anonymous. You can ask us to take it down at any time, using the
+        <a href="#your-rights"> steps in section 10</a>.
       </p>
 
       <h2 id="social-media">6. Social media</h2>
@@ -219,8 +231,9 @@ export default function PrivacyPage() {
       <p>
         Grade Delusion™ is made for students, and you don&apos;t need to give us any personal data to enjoy the home
         page. Community accounts are for people aged 13 and over, and you confirm your age when you join. If
-        you&apos;re under 13, please don&apos;t create an account, and get a parent or guardian&apos;s permission before
-        emailing us or sending us anything.
+        you&apos;re under 13, you may not create an account or submit through the Community, and a parent or
+        guardian&apos;s permission does not change that. Please get their permission before emailing us with a question
+        or request.
       </p>
       <p>
         If we learn that we&apos;ve received personal data from a child under 13 without a parent or guardian&apos;s
@@ -239,11 +252,13 @@ export default function PrivacyPage() {
       </p>
 
       <h2 id="retention">9. How long we keep it</h2>
+      <h3>Community submissions and accounts</h3>
       <ul>
-        <li>Emails and submissions: only as long as we need them to reply and manage your submission, then we delete them.</li>
         <li>
-          Accounts and everything you posted: until you delete your account (Settings, then Delete account). Deleting it
-          removes your account, posts, comments, reactions and notifications straight away.
+          Accounts and everything you posted: until you delete them. You can delete a post yourself, except while a
+          report about it is open or after moderators have removed it. Deleting your account (Settings, then Delete
+          account) removes your account, posts, comments, reactions and notifications straight away, including removed
+          posts.
         </li>
         <li>
           Posts that were not approved: kept for 30 days after the moderator&apos;s decision, so you have time to read the
@@ -251,14 +266,32 @@ export default function PrivacyPage() {
           longer than 30 days.
         </li>
         <li>
+          Reports: a report about a post or comment is deleted when that post or comment is deleted. Reports you made
+          about other people&apos;s content stay for moderators, without the link to your account.
+        </li>
+        <li>
           Moderation and administrator records: kept so decisions can be checked, even after an account is deleted. They
           hold user IDs, the moderator&apos;s display name and any note the moderator wrote, not e-mail addresses or post text.
         </li>
+      </ul>
+      <h3>Content emailed to us before this change</h3>
+      <ul>
+        <li>
+          The email and anything attached: only as long as we need them to manage your submission, then we delete them.
+          You can ask us to delete them and take down anything we posted.
+        </li>
+      </ul>
+      <h3>General enquiries and data requests</h3>
+      <ul>
+        <li>Emails: only as long as we need them to reply to you and deal with your request, then we delete them.</li>
+      </ul>
+      <h3>Everything else</h3>
+      <ul>
         <li>
           Sign-in sessions: up to 14 days. Confirmation and reset links: 1 to 24 hours. Anti-abuse counters (which are
-          keyed on IP addresses and e-mail addresses) and expired sessions are cleared automatically within a few days.
+          keyed on IP addresses, e-mail addresses and account IDs) and expired sessions are cleared automatically within a few days.
         </li>
-        <li>Featured posts: until you ask us to take them down.</li>
+        <li>Featured posts on our website or social media: until you ask us to take them down.</li>
         <li>Hosting logs: kept by our hosting provider for a limited period for security purposes.</li>
       </ul>
 

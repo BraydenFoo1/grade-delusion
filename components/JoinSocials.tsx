@@ -72,20 +72,19 @@ export default function JoinSocials() {
           <p className="text-lg">
             Got a delusion to share?{" "}
             <a
-              href={`mailto:${site.email}`}
+              href="/community"
               className="font-bold underline decoration-hot decoration-[3px] underline-offset-4 hover:bg-ink hover:text-sun"
             >
-              Send it to us
+              Post it in the community
             </a>{" "}
             — the best ones get featured. <span className="font-hand text-2xl">(fame is also a delusion)</span>
           </p>
           <p className="mx-auto mt-3 max-w-xl text-sm leading-relaxed">
-            By sending us something, you agree to our{" "}
+            You need an account (13 and over), and a moderator reads every post first. By posting you agree to our{" "}
             <a href={`${legal.terms}#submissions`} className="font-bold underline underline-offset-2">
               submission rules
             </a>
-            . Under 13? Please get a parent or guardian&apos;s OK first. Don&apos;t include other people&apos;s names
-            or faces without their permission.
+            . Don&apos;t include other people&apos;s names or personal details.
           </p>
         </Reveal>
       </div>

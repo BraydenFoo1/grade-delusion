@@ -37,7 +37,7 @@ export const business = {
 } as const;
 
 export const legal = {
-  lastUpdated: "7 November 2026",
+  lastUpdated: "22 December 2026",
   privacy: "/privacy",
   terms: "/terms",
   /**
