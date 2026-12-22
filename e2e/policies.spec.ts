@@ -1,4 +1,6 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Browser, type Page } from "@playwright/test";
+import { E2E_BASE_URL, E2E_PASSWORD, type E2EUserKey } from "./constants";
+import { authState, registerAndVerify, signIn, uniqueText } from "./helpers";
 
 // Submissions go through the Community feature only. The policies and the site must say the same.
 
@@ -109,4 +111,164 @@ test("Terms section 5 states the same rule, and applies it to comments", async (
   await expect(leaving).toContainText("The same applies to your comments.");
   await expect(leaving).toContainText("You can delete your whole account in the app whenever you like.");
   await expect(leaving).not.toContainText("posts and comments, or your whole account");
+});
+
+// Matches createComment: only posts are reviewed first (comments default to "visible" in lib/db/schema.ts).
+test("the site says that posts are reviewed first and comments are not", async ({ page }) => {
+  await page.goto("/terms");
+  await expect(page.getByRole("article")).toContainText("Comments are not reviewed first");
+  await page.goto("/privacy");
+  await expect(page.getByRole("article")).toContainText("Comments are not reviewed first");
+  await expect(page.getByRole("complementary", { name: "Summary" })).toContainText(/Comments are not:.*straight away/);
+  await page.goto("/community");
+  await expect(page.getByRole("complementary", { name: "How posts get here" })).toContainText(/Comments appear straight away/);
+});
+
+test("Privacy: names each thing a public profile shows", async ({ page }) => {
+  await page.goto("/privacy");
+  const article = page.getByRole("article");
+  for (const shown of ["the date you joined", "how many of your posts have been approved", "how many reactions they have received in total", "If you are a moderator or an admin, it shows that too"])
+    await expect(article).toContainText(shown);
+  await expect(article).not.toContainText("Nothing else.");
+});
+
+test("the site does not claim that every community post is by a student", async ({ page }) => {
+  await page.goto("/community");
+  await expect(page.getByRole("main")).toContainText(/Our team posted/);
+  await expect(page.getByRole("main")).not.toContainText("real students");
+  await expect(page.locator('meta[name="description"]')).not.toHaveAttribute("content", /real students/);
+  await page.goto("/terms");
+  await expect(page.getByRole("article")).not.toContainText("written by members, not by us");
+});
+
+test("suspended members are told what stays public and how to get their account deleted", async ({ page }) => {
+  await page.goto("/privacy");
+  await expect(page.getByRole("article")).toContainText(/hidden while your account is suspended or banned, but posts and comments .* stay up under your display name/);
+  await expect(page.getByRole("complementary", { name: "Summary" })).toContainText(/If your account is suspended, email us/);
+  // The email route that promise relies on.
+  await expect(page.getByRole("article")).toContainText("We'll complete it within 30 days");
+  await page.goto("/terms");
+  await expect(page.getByRole("article")).toContainText(/If your account is suspended, email us/);
+});
+
+// The behaviour behind the wording above, seen by a signed-out visitor. One throwaway member in the local test database,
+// deleted again at the end so the feed is as later specs expect it.
+test.describe("what visitors can see matches the policies", () => {
+  test.describe.configure({ mode: "serial" });
+
+  const NAME = "Priya Policy";
+  const BIO = "Reads the small print. Skips the textbook.";
+  const email = `priya-${Date.now()}@e2e.test`;
+  const post = uniqueText("Priya's plan");
+  const ownComment = "I stand by this plan";
+  let userId = "";
+  let postId = "";
+
+  async function as(browser: Browser, who: E2EUserKey | "visitor", run: (page: Page) => Promise<void>) {
+    const context = await browser.newContext({ baseURL: E2E_BASE_URL, ...(who === "visitor" ? {} : { storageState: authState(who) }) });
+    await run(await context.newPage());
+    await context.close();
+  }
+  async function comment(page: Page, text: string) {
+    await page.goto(`/community/${postId}`);
+    await page.getByLabel("Write a comment").fill(text);
+    await page.getByRole("button", { name: "Comment", exact: true }).click();
+    await expect(page.getByText(text)).toBeVisible();
+  }
+
+  test("a member with a bio gets a post approved", async ({ browser }) => {
+    // Its own IP: the other specs already use up the hourly sign-up allowance of the default one.
+    const context = await browser.newContext({ baseURL: E2E_BASE_URL, extraHTTPHeaders: { "x-forwarded-for": "198.51.100.79" } });
+    const page = await context.newPage();
+    await registerAndVerify(page, NAME, email);
+    userId = await page.evaluate(async () => (await (await fetch("/api/auth/get-session")).json()).user.id);
+    await page.goto("/settings");
+    await page.getByLabel("Bio (optional)").fill(BIO);
+    await page.getByRole("button", { name: "Save profile" }).click();
+    await expect(page.getByText("Profile saved.")).toBeVisible();
+    await page.goto("/submit");
+    await page.getByLabel("Your delusion").fill(post);
+    await page.getByRole("button", { name: "Send for review" }).click();
+    await expect(page.getByText("Sent for review.")).toBeVisible();
+
+    await as(browser, "mod", async (mod) => {
+      await mod.goto("/admin/queue");
+      const card = mod.getByRole("listitem").filter({ hasText: post });
+      await card.getByRole("button", { name: "Approve", exact: true }).click();
+      await expect(card.getByText("Approved. It's live now.")).toBeVisible();
+    });
+
+    const feed = await (await page.request.get(`/api/community/posts?q=${encodeURIComponent(post)}`)).json();
+    expect(feed.total).toBe(1);
+    postId = feed.items[0].id;
+    await comment(page, ownComment);
+    await context.close();
+  });
+
+  test("a new comment is public straight away, with no moderator involved", async ({ browser }) => {
+    const text = `Unreviewed comment ${Date.now()}`;
+    await as(browser, "fan", (page) => comment(page, text));
+    await as(browser, "visitor", async (page) => {
+      await page.goto(`/community/${postId}`);
+      await expect(page.getByText(text)).toBeVisible();
+    });
+  });
+
+  // The WHOLE profile header is matched, start to end: showing anything new there fails this test until the Privacy
+  // Policy's list ("Your profile page") is updated too.
+  test("a public profile shows exactly what the Privacy Policy lists", async ({ browser }) => {
+    const stats = String.raw`\d+ delusions? · \d+ reactions? received · joined \d{1,2} \w+ \d{4}`;
+    let adminId = "";
+    await as(browser, "admin", async (page) => {
+      adminId = (await (await page.request.get("/api/auth/get-session")).json()).user.id;
+    });
+    await as(browser, "visitor", async (page) => {
+      const header = page.getByRole("main").locator("header");
+      await page.goto(`/u/${userId}`);
+      await expect(header).toHaveText(new RegExp(`^PP\\s*${NAME}\\s*${stats}\\s*${BIO.replace(/\./g, "\\.")}$`));
+      expect(await page.content()).not.toContain(email);
+
+      // Staff: the role as well, and no bio line when there is no bio.
+      await page.goto(`/u/${adminId}`);
+      await expect(header).toHaveText(new RegExp(`^AA\\s*Ada Admin\\s*admin\\s*${stats}$`));
+    });
+  });
+
+  test("suspending a member hides the profile but leaves their public post and comment up under their name", async ({ browser }) => {
+    await as(browser, "admin", async (page) => {
+      await page.goto(`/admin/users/${userId}`);
+      await page.getByLabel("Reason (the user is told)").fill("Testing the policy wording");
+      await page.getByRole("button", { name: "Suspend account" }).click();
+      await expect(page.getByText(/Suspended until/)).toBeVisible();
+    });
+    await as(browser, "visitor", async (page) => {
+      expect((await page.goto(`/u/${userId}`))?.status()).toBe(404);
+      expect((await page.goto(`/community/${postId}`))?.status()).toBe(200);
+      const main = page.getByRole("main");
+      await expect(main.getByRole("article")).toContainText(post);
+      await expect(main.getByRole("article")).toContainText(NAME);
+      await expect(main.getByText(ownComment)).toBeVisible();
+      await expect(main.getByRole("link", { name: NAME })).toHaveCount(2); // on the post and on the comment
+    });
+  });
+
+  // Test clean-up only. For a real request from a suspended member, never restore the account just so it can be deleted.
+  test("clean-up: the throwaway member and their post are removed again", async ({ browser }) => {
+    await as(browser, "admin", async (page) => {
+      await page.goto(`/admin/users/${userId}`);
+      await page.getByRole("button", { name: "Restore this account" }).click();
+      await expect(page.getByRole("button", { name: "Suspend account" })).toBeVisible();
+    });
+    await as(browser, "visitor", async (page) => {
+      await signIn(page, email);
+      await expect(page).toHaveURL(/\/dashboard/);
+      await page.goto("/settings");
+      await page.getByRole("button", { name: "Delete my account…" }).click();
+      await page.getByLabel("Enter your password to confirm").fill(E2E_PASSWORD);
+      await page.getByLabel(/I understand my account/).check();
+      await page.getByRole("button", { name: "Delete everything" }).click();
+      await expect(page).toHaveURL(/\/sign-in\?notice=deleted/);
+      expect((await page.goto(`/community/${postId}`))?.status()).toBe(404);
+    });
+  });
 });

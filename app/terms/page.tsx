@@ -53,7 +53,7 @@ export default function TermsPage() {
           </li>
           <li>Community accounts are for people aged 13 and over. Under 13? Please don&apos;t sign up.</li>
           <li>
-            Posts in the community are read by a moderator first. Be kind, and don&apos;t share personal details. We
+            Posts in the community are read by a moderator first. Comments appear straight away. Be kind, and don&apos;t share personal details. We
             can remove content and suspend accounts that break the rules.
           </li>
         </ul>
@@ -83,7 +83,9 @@ export default function TermsPage() {
       </p>
       <p>
         The meme posts on the home page are examples written by us, and the reaction buttons there only show your own
-        taps; they aren&apos;t real engagement numbers. Posts in the community are written by members, not by us.
+        taps; they aren&apos;t real engagement numbers. Posts in the community are written by the
+        person whose display name is on them. Some are by our own team, and the author&apos;s profile shows if they are a moderator or an
+        admin.
       </p>
 
       <h2 id="our-content">3. Our content</h2>
@@ -170,7 +172,8 @@ export default function TermsPage() {
         </li>
       </ul>
       <p>
-        <strong>How moderation works.</strong> New posts are reviewed by a moderator before they appear. We may approve,
+        <strong>How moderation works.</strong> New posts are reviewed by a moderator before they appear. Comments are not
+        reviewed first: they appear as soon as they are sent, and we can remove them afterwards. We may approve,
         reject or remove any post or comment, suspend or ban accounts, limit how often you can post, and block certain
         words, at our discretion and without notice where needed to keep the community safe. We try to review promptly
         but can&apos;t promise a timeframe. If you think we got it wrong, e-mail {contact} and we&apos;ll take a second
@@ -179,7 +182,7 @@ export default function TermsPage() {
       <p>
         <strong>Leaving.</strong> You can delete your own post at any time, except while a report about it is open or
         after moderators have removed it. The same applies to your comments. You can delete your whole account in the
-        app whenever you like. Posts that weren&apos;t approved are deleted about 30 days after the decision. See the{" "}
+        app whenever you like. If your account is suspended, email us to request deletion. Posts that weren&apos;t approved are deleted about 30 days after the decision. See the{" "}
         <a href={legal.privacy}>Privacy Policy</a> for what we keep.
       </p>
 

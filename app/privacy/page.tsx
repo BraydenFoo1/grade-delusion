@@ -47,13 +47,19 @@ export default function PrivacyPage() {
             stay in your browser.
           </li>
           <li>
-            The community needs an account (13 and over). We keep your e-mail address private, show only the display
-            name you choose, and set one sign-in cookie.
+            The community needs an account (13 and over). We keep your e-mail address private, show a public
+            profile under the display name you choose, and set one sign-in cookie.
           </li>
-          <li>Every post is read by a human moderator before anyone else can see it.</li>
+          <li>
+            Every post is read by a human moderator before anyone else can see it. Comments are not: they appear straight
+            away.
+          </li>
           <li>Submissions are made in the community, not by email.</li>
           <li>We never sell your data.</li>
-          <li>You can delete your account yourself, any time, in Settings.</li>
+          <li>
+            You can delete your account yourself, any time, in Settings. If your account is suspended, email us to
+            request deletion (see <a href="#your-rights">section 10</a>).
+          </li>
           <li>
             You can ask us to show, correct or delete your data, or take down a featured post, at any time: {dpo}.
           </li>
@@ -119,12 +125,31 @@ export default function PrivacyPage() {
         </li>
       </ul>
       <p>
-        <strong>What other people can see:</strong> your display name, your bio, and the posts and comments that have
-        been approved or published. Nothing else.
+        <strong>What other people can see.</strong> Anyone can see the following, including people without an account:
+      </p>
+      <ul>
+        <li>
+          <strong>Your profile page:</strong> your display name, your bio if you add one, the date you joined, how many of
+          your posts have been approved and how many reactions they have received in total. If you are a moderator or an
+          admin, it shows that too.
+        </li>
+        <li>
+          <strong>Your approved posts:</strong> the text, category and date, whether you edited it, and how many reactions
+          and comments it has. We show how many people reacted, not who.
+        </li>
+        <li>
+          <strong>Your comments:</strong> the text and date, on posts that are public.
+        </li>
+      </ul>
+      <p>
+        Your display name appears on your posts and comments and links to your profile page. Your profile page is hidden
+        while your account is suspended or banned, but posts and comments that are already public stay up under your
+        display name unless a moderator removes them.
       </p>
       <p>
-        <strong>Moderation.</strong> Every new post is reviewed by a moderator before it is published. Moderators and
-        admins can see posts in every state (including ones not approved), reports, and the history of moderation
+        <strong>Moderation.</strong> Every new post is reviewed by a moderator before it is published. Comments are
+        not reviewed first: they are public as soon as you send them, and moderators can remove them afterwards.
+        Moderators and admins can see posts in every state (including ones not approved), reports, and the history of moderation
         decisions about you. We keep a record of moderation decisions and administrator actions (who did what, to what,
         and when, plus any note a moderator wrote) so that decisions can be checked. These records use user IDs, not
         your e-mail address or the text of your posts.

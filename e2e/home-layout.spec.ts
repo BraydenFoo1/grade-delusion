@@ -40,9 +40,7 @@ test("hero verdict stamps are not clipped at 1024px", async ({ page }) => {
 
 test("footer credit line is complete", async ({ page }) => {
   await openHome(page, 1280);
-  await expect(page.getByRole("contentinfo")).toContainText(
-    "All parts of this website have been manually coded by Grade Delusion and Website Builder.",
-  );
+  await expect(page.getByRole("contentinfo")).toContainText("Built by Grade Delusion with help from AI.");
 });
 
 test("the handwritten meme note does not cover the exam paper at 320px", async ({ page }) => {

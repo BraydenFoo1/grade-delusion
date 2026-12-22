@@ -17,7 +17,7 @@ import { publicFeed } from "@/lib/services/public-read";
 // members include 13-year-olds. To allow indexing, change `index` here and in the post and profile pages.
 export const metadata: Metadata = {
   title: "Community",
-  description: "Delusions from real students, approved by human moderators.",
+  description: "Student-life delusions. Every post is approved by a human moderator.",
   robots: { index: false, follow: true },
 };
 
@@ -48,7 +48,7 @@ export default async function CommunityPage({ searchParams }: { searchParams: Pr
   if (beta && result.total === 0 && !filtered) {
     return (
       <div className="space-y-8">
-        <PageHeader title="Community">Real delusions from real students.</PageHeader>
+        <PageHeader title="Community">A place for student delusions.</PageHeader>
         <EmptyState icon="chat" title="Community is opening soon">
           We&apos;re getting it ready. There are no accounts and no posting yet. In the meantime the memes, the delusion generator and the
           delusion test are all open.
@@ -62,7 +62,7 @@ export default async function CommunityPage({ searchParams }: { searchParams: Pr
   return (
     <div className="space-y-8">
       <PageHeader title="Community" actions={beta ? undefined : <LinkButton href="/submit" variant="primary">Submit yours</LinkButton>}>
-        Real delusions from real students. Every post was read and approved by a human before it appeared here.
+        A place for student delusions. Our team posted the first few to get things going. Every post was read and approved by a human before it appeared here.
       </PageHeader>
 
       <div className="grid grid-cols-[minmax(0,1fr)] gap-x-10 gap-y-6 lg:grid-cols-[13rem_minmax(0,1fr)] xl:grid-cols-[13rem_minmax(0,40rem)_17rem] xl:justify-between">
@@ -161,7 +161,13 @@ export default async function CommunityPage({ searchParams }: { searchParams: Pr
                 <span aria-hidden className="pf-bullet">
                   <Icon name="pencil" size={13} />
                 </span>
-                <span>Posts are text only, up to 500 characters. Only the display name you choose is shown, never your e-mail.</span>
+                <span>Posts are text only, up to 500 characters. They show your display name, never your e-mail.</span>
+              </li>
+              <li className="flex gap-3">
+                <span aria-hidden className="pf-bullet">
+                  <Icon name="chat" size={13} />
+                </span>
+                <span>Comments appear straight away, without review. Report any that break the rules.</span>
               </li>
             </ul>
             <p className="border-t border-(--pf-line-soft) pt-3">

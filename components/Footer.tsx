@@ -114,7 +114,7 @@ export default function Footer() {
     {"© "}{new Date().getFullYear()}{" Grade Delusion. Your grades may vary. Your delusion won't."}
   </p>
   <p>
-    All parts of this website have been manually coded by Grade Delusion and Website Builder.
+    Built by Grade Delusion with help from AI.
   </p>
   <p>All results on this site are jokes. Your actual results are not. 💀</p>
 </div>
