@@ -14,6 +14,8 @@ export const site = {
   email: "gradedelusion.sg@gmail.com",
   gradeSolutionName: "Grade Solution Learning Centre",
   gradeSolutionUrl: "https://gradesolution.com.sg",
+  // Offered once, on the Student Edition quiz result.
+  gradeSolutionQuizUrl: "https://quiz.gradesolution.com.sg/questions?utm_source=gradedelusion&utm_medium=quiz_result",
   socials: {
     instagram: "https://www.instagram.com/gradedelusion/",
     youtube: "https://youtube.com/@gradesolutionsg",

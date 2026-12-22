@@ -555,3 +555,18 @@ html:has([data-gd-topbar]) body {
     left: 14px;
   }
 }
+
+/* Exam magic 8-ball */
+@keyframes ball-shake {
+  0%, 100% { transform: translate(0, 0) rotate(0); }
+  15% { transform: translate(-10px, 4px) rotate(-8deg); }
+  35% { transform: translate(10px, -4px) rotate(8deg); }
+  55% { transform: translate(-8px, 2px) rotate(-6deg); }
+  75% { transform: translate(8px, -2px) rotate(5deg); }
+}
+.ball-shake {
+  animation: ball-shake 0.65s ease-in-out;
+}
+[data-motion="paused"] .ball-shake {
+  animation: none;
+}

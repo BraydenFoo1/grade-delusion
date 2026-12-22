@@ -3,8 +3,17 @@ import { expect, test, type Page } from "@playwright/test";
 // The home page tools tabs, section order and the navigation shared by the public pages.
 test.use({ contextOptions: { reducedMotion: "reduce" } });
 
-const TABS = ["test", "generator", "levels", "countdown"] as const;
-const NAME = { test: /Delusion Test/, generator: /Delusion-O-Matic/, levels: /Delusion Levels/, countdown: /Exam Countdown/ };
+const TABS = ["test", "student-quiz", "levels", "generator", "certificate", "eight-ball", "dust-o-meter", "countdown"] as const;
+const NAME = {
+  test: /Delusion Test/,
+  "student-quiz": /Twin Quiz/,
+  levels: /Delusion Levels/,
+  generator: /Delusion-O-Matic/,
+  certificate: /Certificate/,
+  "eight-ball": /Magic 8 Ball/,
+  "dust-o-meter": /Dust-O-Meter/,
+  countdown: /Exam Countdown/,
+};
 
 async function open(page: Page, path: string, width = 1280) {
   await page.setViewportSize({ width, height: 800 });
@@ -51,8 +60,8 @@ test("tabs work from the keyboard", async ({ page }) => {
   await open(page, "/");
   await tab(page, "test").focus();
   await page.keyboard.press("ArrowRight");
-  await expect(tab(page, "generator")).toBeFocused();
-  await expectActive(page, "generator");
+  await expect(tab(page, "student-quiz")).toBeFocused();
+  await expectActive(page, "student-quiz");
   await page.keyboard.press("End");
   await expectActive(page, "countdown");
   await page.keyboard.press("Home");
@@ -68,7 +77,7 @@ test("a tool keeps its progress while another is open", async ({ page }) => {
   await expect(page.getByText("Question 2 / 5")).toBeVisible();
 });
 
-test("all four tabs are on screen on a 320px phone", async ({ page }) => {
+test("every tool tab is on screen on a 320px phone", async ({ page }) => {
   await open(page, "/#tools", 320);
   for (const id of TABS) {
     const box = (await tab(page, id).boundingBox())!;

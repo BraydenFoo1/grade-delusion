@@ -4,7 +4,16 @@ import { useEffect, useState, type ReactNode } from "react";
 import { handleTabKeys } from "./toys/shared";
 import { cn } from "@/lib/utils";
 
-export const TOOL_IDS = ["test", "generator", "levels", "countdown"] as const;
+export const TOOL_IDS = [
+  "test",
+  "student-quiz",
+  "levels",
+  "generator",
+  "certificate",
+  "eight-ball",
+  "dust-o-meter",
+  "countdown",
+] as const;
 type ToolId = (typeof TOOL_IDS)[number];
 
 const isToolId = (value: string): value is ToolId => (TOOL_IDS as readonly string[]).includes(value);
@@ -45,7 +54,7 @@ export default function ToolTabs({ tools }: { tools: Tool[] }) {
 
   return (
     <>
-      <div id="tool-tabs" role="tablist" aria-label="Pick a tool" className="mt-8 grid grid-cols-2 gap-3 lg:grid-cols-4">
+      <div id="tool-tabs" role="tablist" aria-label="Pick a tool" className="mt-6 grid grid-cols-2 gap-2 sm:mt-8 sm:gap-3 lg:grid-cols-4">
         {tools.map((tool, i) => {
           const on = tool.id === active;
           return (
@@ -60,14 +69,14 @@ export default function ToolTabs({ tools }: { tools: Tool[] }) {
               onClick={() => select(tool.id, "push")}
               onKeyDown={(e) => handleTabKeys(e, i, tools.length, (next) => select(tools[next].id, "replace"), "tool")}
               className={cn(
-                "flex min-h-20 flex-col justify-center rounded-2xl border-[3px] border-ink p-3 text-left transition-[background-color,box-shadow,translate] duration-150 sm:p-4",
+                "flex min-h-12 flex-col justify-center rounded-xl border-[3px] border-ink px-3 py-2 text-left transition-[background-color,box-shadow,translate] duration-150 sm:min-h-20 sm:rounded-2xl sm:p-4",
                 on
                   ? "translate-y-1 bg-ink text-sun"
                   : "bg-paper shadow-[0_4px_0_var(--ink)] hover:bg-sun",
               )}
             >
-              <span className="font-display text-lg uppercase leading-tight sm:text-xl">{tool.name}</span>
-              <span className={cn("mt-1 text-sm leading-snug", on ? "text-paper" : "text-ink/70")}>{tool.hint}</span>
+              <span className="font-display text-base uppercase leading-tight sm:text-xl">{tool.name}</span>
+              <span className={cn("mt-1 hidden text-sm leading-snug sm:block", on ? "text-paper" : "text-ink/70")}>{tool.hint}</span>
             </button>
           );
         })}

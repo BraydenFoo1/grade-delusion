@@ -30,7 +30,9 @@ describe("canonical host", () => {
 });
 
 describe("llms.txt", () => {
-  it("does not advertise tools that are not live", () => {
-    expect(read("public/llms.txt")).not.toMatch(/Twin Quiz|Dust-O-Meter|Certificate of Delusion|Will It Come Out|browser toys|public beta/i);
+  it("lists the live tools and no longer calls the site a beta", () => {
+    const text = read("public/llms.txt");
+    for (const tool of ["Twin Quiz", "Dust-O-Meter", "Certificate of Delusion", "Will It Come Out"]) expect(text).toContain(tool);
+    expect(text).not.toMatch(/public beta/i);
   });
 });
