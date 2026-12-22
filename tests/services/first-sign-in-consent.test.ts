@@ -8,6 +8,7 @@ import { adminCreateUser } from "@/lib/services/admin-users";
 import { confirmConsent } from "@/lib/services/consent";
 import { cookieFrom, createTestAuth, PASSWORD } from "../helpers/auth";
 import { createTestDb, makeUser, resetDb, type TestDb } from "../helpers/db";
+import { registerMember } from "../helpers/signup";
 
 let db: TestDb;
 let close: () => Promise<void>;
@@ -58,8 +59,8 @@ describe("admin-created accounts carry no personal declarations", () => {
     expect(e.details).toMatchObject({ personalConsentPending: true });
   });
 
-  it("public sign-up still records both declarations", async () => {
-    await t.auth.api.signUpEmail({ body: { name: "Mei Ling", email: "mei@example.test", password: PASSWORD } });
+  it("public sign-up records both declarations, but only when the mailbox owner completes it (see signup-completion.test.ts)", async () => {
+    await registerMember(t, db, { email: "mei@example.test" });
     const [r] = await db.select().from(user).where(eq(user.email, "mei@example.test"));
     expect(r.ageConfirmedAt).toBeInstanceOf(Date);
     expect(r.termsAcceptedAt).toBeInstanceOf(Date);

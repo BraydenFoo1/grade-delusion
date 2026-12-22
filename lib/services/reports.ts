@@ -133,6 +133,7 @@ export async function listReports(
     .leftJoin(reporter, eq(reporter.id, report.reporterId))
     .leftJoin(target, eq(target.id, report.targetAuthorId))
     .leftJoin(resolver, eq(resolver.id, report.resolvedById))
+    .where(where) // the same condition as the count above, or the pages and the totals disagree
     // Open reports: oldest first (work the backlog in order). History: newest first.
     .orderBy(opts.status === "open" ? report.createdAt : desc(report.createdAt), desc(report.id))
     .limit(size)

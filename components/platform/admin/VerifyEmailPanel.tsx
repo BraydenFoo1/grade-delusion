@@ -68,7 +68,8 @@ export function VerifyEmailPanel({ userId, email }: { userId: string; email: str
           <Notice tone="error">
             <b>This skips the proof that this person owns this mailbox.</b> Whoever controls this address can reset the password and take
             over the account. Only continue if you have confirmed, outside Grade Delusion, that the address is correct and belongs to this
-            member. Their ban status, role, password and e-mail address are not changed.
+            member. Their ban status, role and e-mail address are not changed. If they signed up themselves, they choose a new password with
+            “Forgot password”: any password given at sign-up is removed.
           </Notice>
           {error ? <Notice tone="error">{error}</Notice> : null}
           <Field

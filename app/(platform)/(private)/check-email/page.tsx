@@ -12,18 +12,18 @@ export default function CheckEmailPage() {
   return (
     <AuthCard
       title="Check your e-mail"
-      intro="We sent a confirmation link. Open it and you'll be signed in, ready to post."
+      intro="We sent a link to finish creating your account. Open it, choose a password and confirm a couple of things."
       footer={
         <Link href="/sign-in" className="pf-link">
-          Already confirmed? Sign in
+          Already finished? Sign in
         </Link>
       }
     >
       <div className="space-y-4">
         <ul className="list-disc space-y-2 pl-5 text-[0.9375rem]">
-          <li>The link works for 24 hours.</li>
+          <li>The link works once, for 24 hours, on any device.</li>
           <li>Nothing yet? Look in spam or promotions.</li>
-          <li>Still nothing? Try signing in. We&apos;ll send a fresh link.</li>
+          <li>Still nothing? Sign up again with the same address and we&apos;ll send a new link.</li>
         </ul>
         {devOutbox ? (
           <Notice tone="info">

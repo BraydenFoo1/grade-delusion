@@ -48,7 +48,7 @@ export default async function SettingsPage() {
           <dt className="pf-muted">Member since</dt>
           <dd className="font-semibold">{formatDate(account.createdAt)}</dd>
         </dl>
-        <p className="pf-muted mt-4 text-sm">Only you can see your e-mail address. To change it, contact the Grade Delusion team.</p>
+        <p className="pf-muted mt-4 text-sm">Other members can't see your e-mail address. To change it, contact the Grade Delusion team.</p>
       </Section>
       <Section title="Password" intro="Changing it signs you out everywhere else.">
         <PasswordForm />

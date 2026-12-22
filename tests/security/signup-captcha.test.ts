@@ -1,6 +1,6 @@
 import { eq } from "drizzle-orm";
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
-import { user } from "@/lib/db/schema";
+import { account, user } from "@/lib/db/schema";
 import { adminCreateUser } from "@/lib/services/admin-users";
 import { PASSWORD, createTestAuth } from "../helpers/auth";
 import { createTestDb, makeUser, resetDb, type TestDb } from "../helpers/db";
@@ -13,15 +13,13 @@ vi.mock("next/headers", () => ({ headers: async () => new Headers({ "x-forwarded
 vi.mock("next/cache", () => ({ revalidatePath: () => undefined }));
 vi.mock("@/lib/db/client", () => ({ getDb: async () => db }));
 vi.mock("@/lib/auth", () => ({ getAuth: async () => t.auth }));
+vi.mock("@/lib/email/send", () => ({ sendMailInBackground: async (m: never) => void t.mails.push(m) })); // the action's own mailer: capture instead of writing to the dev outbox
 
 const { signUpAction } = await import("@/app/actions/account");
 
 const form = (over: Record<string, unknown> = {}) => ({
   name: "Mei Ling",
   email: "mei@example.test",
-  password: PASSWORD,
-  ageConfirmed: true,
-  termsAccepted: true,
   website: "",
   captchaToken: "good-token",
   ...over,
@@ -54,7 +52,7 @@ describe("signUpAction + reCAPTCHA", () => {
     googleSays(GOOD);
     expect(await signUpAction(form())).toEqual({ ok: true, data: undefined });
     expect(await created()).toBe(1);
-    expect(t.mails.some((m) => /confirm/i.test(m.subject))).toBe(true); // e-mail verification still sent
+    expect(t.mails.some((m) => /finish creating/i.test(m.subject))).toBe(true); // the completion link is e-mailed (no password exists yet)
   });
 
   it("refuses a direct call with no token (nothing created, Google not asked)", async () => {
@@ -107,10 +105,19 @@ describe("signUpAction + reCAPTCHA", () => {
     expect(f).toHaveBeenCalledTimes(1);
   });
 
-  it("still enforces age confirmation and Terms acceptance (before spending the token)", async () => {
+  it("asks for no password and no consent: a password or declarations sent anyway are ignored and never stored", async () => {
+    googleSays(GOOD);
+    const res = await signUpAction(form({ password: PASSWORD, ageConfirmed: true, termsAccepted: true }));
+    expect(res.ok).toBe(true);
+    const [u] = await db.select().from(user).where(eq(user.email, "mei@example.test"));
+    expect(u).toMatchObject({ emailVerified: false, ageConfirmedAt: null, termsAcceptedAt: null });
+    expect(await db.select().from(account).where(eq(account.userId, u.id))).toHaveLength(0); // no credential, so no password of any kind
+  });
+
+  it("refuses a malformed address or a bad display name before spending the token", async () => {
     const f = googleSays(GOOD);
-    expect(await signUpAction(form({ ageConfirmed: false }))).toMatchObject({ ok: false, error: { fieldErrors: { ageConfirmed: expect.any(String) } } });
-    expect(await signUpAction(form({ termsAccepted: false }))).toMatchObject({ ok: false, error: { fieldErrors: { termsAccepted: expect.any(String) } } });
+    expect(await signUpAction(form({ email: "not-an-email" }))).toMatchObject({ ok: false, error: { code: "VALIDATION" } });
+    expect(await signUpAction(form({ name: "sam@example.com" }))).toMatchObject({ ok: false, error: { code: "VALIDATION" } });
     expect(await created()).toBe(0);
     expect(f).not.toHaveBeenCalled();
   });

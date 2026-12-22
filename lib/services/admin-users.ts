@@ -2,7 +2,7 @@ import { and, eq, sql } from "drizzle-orm";
 import { APIError } from "better-auth/api";
 import { z } from "zod";
 import type { Auth } from "@/lib/auth/create";
-import { user, verification } from "@/lib/db/schema";
+import { account, user, verification } from "@/lib/db/schema";
 import type { AppDb } from "@/lib/db/types";
 import { assertAdmin, type Actor } from "@/lib/platform/actor";
 import { toRole } from "@/lib/platform/constants";
@@ -162,7 +162,7 @@ export async function adminCreateUser(db: AppDb, auth: Auth, actor: Actor, input
   }
 
   if (!data.bypassEmailVerification) {
-    await auth.api.sendVerificationEmail({ body: { email: data.email, callbackURL: "/dashboard?welcome=1" } });
+    await auth.api.sendVerificationEmail({ body: { email: data.email, callbackURL: "/sign-in?notice=verified" } });
   }
   return { id: created.id };
 }
@@ -193,7 +193,9 @@ export const verifyEmailInput = z
 /**
  * Admin only: mark an EXISTING ordinary user's e-mail address as verified without proof of ownership.
  *  - Re-checks the acting admin in the database. Never your own account. Ordinary users only (staff go through the role flow).
- *  - Changes exactly one column. Bans, role, password, temporary-password state and e-mail are untouched.
+ *  - Bans, role, temporary-password state and e-mail are untouched, and an admin-created member keeps their temporary password.
+ *  - A SELF-REGISTERED account loses any password (and 13+/Terms ticks) given before the address was ever proven: whoever typed
+ *    them may not own the mailbox, and verifying must not switch them on. The owner chooses a password with "Forgot password".
  *  - Already verified => CONFLICT (nothing written, nothing audited). Compare-and-set, so concurrent calls write once.
  *  - The update, the removal of stored records keyed by that address and the audit row share one transaction.
  *  - Stateless verification links already e-mailed (signed tokens) can't be recalled; using one later changes nothing.
@@ -206,7 +208,7 @@ export async function adminVerifyUserEmail(db: AppDb, actor: Actor, input: unkno
 
   await db.transaction(async (tx) => {
     const [target] = await tx
-      .select({ id: user.id, email: user.email, role: user.role, emailVerified: user.emailVerified })
+      .select({ id: user.id, email: user.email, role: user.role, emailVerified: user.emailVerified, adminCreated: user.mustChangePassword })
       .from(user)
       .where(eq(user.id, data.userId))
       .for("update")
@@ -217,8 +219,9 @@ export async function adminVerifyUserEmail(db: AppDb, actor: Actor, input: unkno
     if (target.email.toLowerCase() !== data.expectedEmail) throw new AppError("CONFLICT", "That account's e-mail address isn't the one you confirmed. Reload the page and check it again.");
     if (target.emailVerified) throw new AppError("CONFLICT", "That e-mail address is already verified.");
 
-    const updated = await tx.update(user).set({ emailVerified: true }).where(and(eq(user.id, target.id), eq(user.emailVerified, false))).returning({ id: user.id });
+    const updated = await tx.update(user).set({ emailVerified: true, ...(target.adminCreated ? {} : { ageConfirmedAt: null, termsAcceptedAt: null }) }).where(and(eq(user.id, target.id), eq(user.emailVerified, false))).returning({ id: user.id });
     if (updated.length !== 1) throw new AppError("CONFLICT", "That e-mail address is already verified.");
+    if (!target.adminCreated) await tx.delete(account).where(and(eq(account.userId, target.id), eq(account.providerId, "credential")));
     await tx.delete(verification).where(eq(verification.identifier, target.email.toLowerCase()));
     await recordAudit(tx, {
       actor,

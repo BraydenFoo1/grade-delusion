@@ -1,28 +1,29 @@
 "use server";
 
-import { APIError } from "better-auth/api";
 import { headers } from "next/headers";
 import { revalidatePath } from "next/cache";
 import { clientIp, run } from "@/lib/actions/run";
 import { getAuth } from "@/lib/auth";
 import { getDb } from "@/lib/db/client";
-import { type ActionResult, AppError, fail, ok } from "@/lib/platform/errors";
+import { type ActionResult, AppError, fail, logUnexpected, ok } from "@/lib/platform/errors";
 import { isPublicBeta } from "@/lib/platform/mode";
-import { authSecret } from "@/lib/env";
+import { authSecret, baseUrl } from "@/lib/env";
 import { ipBucket, keyHash } from "@/lib/platform/ip";
 import { parse, signUpInput } from "@/lib/platform/validation";
 import { assertRateLimit } from "@/lib/services/rate-limit";
 import { getSettings } from "@/lib/services/settings";
 import { confirmConsent } from "@/lib/services/consent";
-import { withSignUpProof } from "@/lib/auth/signup-proof";
+import { sendMailInBackground } from "@/lib/email/send";
 import { CAPTCHA_MESSAGES, verifyCaptcha } from "@/lib/security/recaptcha";
+import { completeSignUp, rejectSignUp, startSignUp } from "@/lib/services/signup";
 import { assertNameAllowed, updateProfile } from "@/lib/services/users";
 
 /**
- * Registration. Better Auth's own /sign-up/email route is disabled, so every account passes through here:
- * honeypot, registration switch, IP + per-address throttles, 13+ and terms, display-name rules, and a reCAPTCHA
- * checkbox verified server-side (single-use token, fails closed) just before the account is created.
- * The response is identical for new and existing addresses (the owner of an existing address gets an e-mail).
+ * Registration, step 1 of 2. Better Auth's own /sign-up/email route is disabled and nothing here sets a password: honeypot,
+ * registration switch, IP + per-address throttles, display-name rules and a reCAPTCHA checkbox verified server-side (single-use
+ * token, fails closed) come first, then a PENDING account is created (no password, no consent, unverified) and a single-use
+ * link is e-mailed. The person who owns the mailbox chooses the password and confirms 13+ / Terms on the page that link opens
+ * (completeSignUpAction). The response is identical for new, pending and already-registered addresses.
  */
 export async function signUpAction(input: unknown): Promise<ActionResult> {
   // Public beta: registration is closed in code (not a database switch), before anything else is touched.
@@ -53,22 +54,53 @@ export async function signUpAction(input: unknown): Promise<ActionResult> {
       });
     }
 
+    await startSignUp(db, await getAuth(), data, { sendMail: (mail) => sendMailInBackground(mail), baseURL: baseUrl() });
+    return ok();
+  } catch (err) {
+    return fail(err);
+  }
+}
+
+/**
+ * Registration, step 2 of 2: the mailbox owner, holding the e-mailed link, chooses a password, confirms they are 13+ and accept
+ * the Terms and Privacy Policy. Only here does the account get a password, become verified and have consent recorded. The
+ * link is consumed by this POST only; opening it (a scanner, a link preview, another device) changes nothing.
+ *
+ * Then they are signed in with the password they just chose, through Better Auth's ordinary sign-in, so its rules (bans, session
+ * hooks, cookie settings) all apply. If that step fails the account is still finished: `signedIn: false` sends them to sign in.
+ */
+export async function completeSignUpAction(input: unknown): Promise<ActionResult<{ signedIn: boolean }>> {
+  if (isPublicBeta()) return fail(new AppError("UNAVAILABLE", "Sign-ups are not open during the public beta."));
+  try {
+    const db = await getDb();
+    const h = await headers();
+    const ip = ipBucket(clientIp(h), 20);
+    await assertRateLimit(db, `complete-ip:${keyHash(ip.key, authSecret())}`, ip.limit, 3600, "Finishing sign-up");
     const auth = await getAuth();
+    const { email } = await completeSignUp(db, auth, input);
     try {
-      // After they click the e-mailed link they land signed in on their dashboard. withSignUpProof opens the gate
-      // that Better Auth's own /sign-up/email hook holds shut for every other caller.
-      await withSignUpProof(() =>
-        auth.api.signUpEmail({
-          body: { name: data.name, email: data.email, password: data.password, callbackURL: "/dashboard?welcome=1" },
-          headers: h,
-        }),
-      );
+      await auth.api.signInEmail({ body: { email, password: (input as { password: string }).password }, headers: h });
+      return ok({ signedIn: true });
     } catch (err) {
-      if (err instanceof APIError && err.statusCode === 400) {
-        throw new AppError("VALIDATION", err.body?.message ?? "Please check what you entered.");
-      }
-      throw err;
+      logUnexpected("[sign-up] finished, but automatic sign-in failed:", err);
+      return ok({ signedIn: false });
     }
+  } catch (err) {
+    return fail(err);
+  }
+}
+
+/**
+ * "I didn't create this account": the mailbox owner, holding the e-mailed link, throws the pending registration away. Only ever
+ * touches a PENDING registration (never a real account), and like completion it is a POST: opening the link rejects nothing.
+ */
+export async function rejectSignUpAction(input: unknown): Promise<ActionResult> {
+  if (isPublicBeta()) return fail(new AppError("UNAVAILABLE", "Sign-ups are not open during the public beta."));
+  try {
+    const db = await getDb();
+    const ip = ipBucket(clientIp(await headers()), 20);
+    await assertRateLimit(db, `complete-ip:${keyHash(ip.key, authSecret())}`, ip.limit, 3600, "Finishing sign-up");
+    await rejectSignUp(db, input);
     return ok();
   } catch (err) {
     return fail(err);

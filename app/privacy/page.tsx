@@ -55,6 +55,10 @@ export default function PrivacyPage() {
             away.
           </li>
           <li>Submissions are made in the community, not by email.</li>
+          <li>
+            We use a few service providers. One of them, Better Auth, receives a record of sign-in activity (see{" "}
+            <a href="#better-auth">section 3</a>).
+          </li>
           <li>We never sell your data.</li>
           <li>
             You can delete your account yourself, any time, in Settings. If your account is suspended, email us to
@@ -160,8 +164,33 @@ export default function PrivacyPage() {
       </p>
       <p>
         <strong>Service providers.</strong> We use Vercel to host the website, Neon to host our database and Resend to
-        send e-mail such as confirmation and password-reset links, and Google reCAPTCHA to help prevent automated sign-ups (see section 4). They process data for us under their own security
+        send e-mail such as confirmation and password-reset links, Google reCAPTCHA to help prevent automated sign-ups (see section 4), and Better Auth to keep a record of sign-in activity (described next). They process data for us under their own security
         commitments, and may store it outside Singapore (see section 8).
+      </p>
+      <h3 id="better-auth">Sign-in records sent to Better Auth</h3>
+      <p>
+        Our sign-in system is built with software from Better Auth, Inc., a company in the United States. We also use its
+        online dashboard service, <strong>Better Auth Dash</strong>, so our server sends it a record when certain things
+        happen to an account. We use these records to monitor sign-in activity, look into problems and spot misuse. We
+        don&apos;t use them for advertising.
+      </p>
+      <p>
+        <strong>When we send a record:</strong> when someone signs in, signs out or fails to sign in; when a password is
+        changed, or a reset is requested or completed; when a sign-in session is started or ended; when an admin creates an
+        account for someone; when a confirmation link is sent or used; and when an account is deleted.
+      </p>
+      <p>
+        <strong>What a record can contain:</strong>
+      </p>
+      <ul>
+        <li>your display name, e-mail address and account ID;</li>
+        <li>what happened and how (for example, signed in by e-mail);</li>
+        <li>an ID for the sign-in session and your browser and device type; and</li>
+        <li>your IP address and the country it appears to come from.</li>
+      </ul>
+      <p>
+        If someone tries to sign in and fails, the record includes the e-mail address they typed, even if it has no account
+        here. We never send your password, and we don&apos;t send your posts, comments, reactions, reports or bio.
       </p>
 
       <h2 id="cookies">4. Cookies and similar technologies</h2>
@@ -269,7 +298,7 @@ export default function PrivacyPage() {
       <h2 id="sharing">8. Who we share data with</h2>
       <p>
         We don&apos;t sell, rent or trade personal data. We only share it with service providers that help us run Grade
-        Delusion™, such as our email and hosting providers and Google reCAPTCHA (which helps us prevent automated sign-ups), or when the law requires us to.
+        Delusion™, such as our email and hosting providers, Google reCAPTCHA (which helps us prevent automated sign-ups) and Better Auth (which keeps <a href="#better-auth">sign-in records</a> for us), or when the law requires us to.
       </p>
       <p>
         Some of these providers may store data outside Singapore. When that happens, we make sure the data receives a
@@ -284,6 +313,15 @@ export default function PrivacyPage() {
           report about it is open or after moderators have removed it. Deleting your account (Settings, then Delete
           account) removes your account, posts, comments, reactions and notifications straight away, including removed
           posts.
+        </li>
+        <li>
+          Sign-in records held by Better Auth: deleting your account here does not automatically delete records already sent
+          to Better Auth, and the deletion itself is sent as a new record. How long they are kept depends on Better
+          Auth&apos;s settings and its own{" "}
+          <a href="https://better-auth.com/legal/privacy" target="_blank" rel="noopener noreferrer">
+            Privacy Policy
+          </a>
+          , which doesn&apos;t give one fixed period. To ask about these records, or ask us to request their deletion, email {dpo}.
         </li>
         <li>
           Posts that were not approved: kept for 30 days after the moderator&apos;s decision, so you have time to read the

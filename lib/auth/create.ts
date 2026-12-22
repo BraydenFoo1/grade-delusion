@@ -21,10 +21,11 @@ import { dash } from "@better-auth/infra";
 import { admin } from "better-auth/plugins";
 import type { AppDb } from "../db/types";
 import { account, rateLimit, session, user, verification } from "../db/schema";
-import { existingAccountEmail, resetPasswordEmail, verificationEmail, type Mail } from "../email/templates";
+import { accountNotConfirmedEmail, existingAccountEmail, resetPasswordEmail, verificationEmail, type Mail } from "../email/templates";
 import { LIMITS } from "../platform/constants";
 import { displayName } from "../platform/validation";
 import { recordAudit } from "../services/audit";
+import { isPendingSignUp, sendCompletionLink } from "../services/signup";
 import { INFRA_ALLOWED_PATHS } from "./infra-surface";
 import { hasSignUpProof } from "./signup-proof";
 
@@ -103,6 +104,9 @@ export function createAuth(deps: AuthDeps) {
   // Passed explicitly (never left to the plugin's own env lookup) so the key has exactly one, server-side source.
   const infra = deps.infraApiKey ? dash({ apiKey: deps.infraApiKey }) : null;
 
+  /** Admin-created accounts are the only ones that can still be confirmed by a link (they start on a temporary password). */
+  const isAdminCreated = (u: unknown) => Boolean((u as { mustChangePassword?: boolean | null }).mustChangePassword);
+
   /** A real password change (change-password or reset) ends the temporary-password state. */
   const clearTemporaryPassword = (userId: string) =>
     db.update(user).set({ mustChangePassword: false, temporaryPasswordExpiresAt: null }).where(eq(user.id, userId));
@@ -128,10 +132,24 @@ export function createAuth(deps: AuthDeps) {
       resetPasswordTokenExpiresIn: 60 * 60,
       revokeSessionsOnPasswordReset: true,
       sendResetPassword: async ({ user: u, url }) => {
+        // A PENDING sign-up has no password to reset (see lib/services/signup.ts): "Forgot password" hands the mailbox
+        // owner the account-completion link instead, which also collects the consent a reset link never would.
+        if (await isPendingSignUp(db, u.id)) {
+          await sendCompletionLink(db, { sendMail: deps.sendMail, baseURL: deps.baseURL }, u.id, u.email);
+          return;
+        }
         await deps.sendMail(resetPasswordEmail({ to: u.email, name: u.name, url }));
       },
       onPasswordReset: async ({ user: u }) => {
         await clearTemporaryPassword(u.id);
+        // The reset link went to the mailbox, so using it proves ownership: an account that was never confirmed (a legacy
+        // sign-up, or an admin-created one) is confirmed now.
+        // For a legacy sign-up the 13+ and Terms ticks were made by whoever filled in the form, not by the person who just proved
+        // they own the mailbox, so they are cleared: the owner gives them on first sign-in (the existing consent gate).
+        await db
+          .update(user)
+          .set({ emailVerified: true, ...(isAdminCreated(u) ? {} : { ageConfirmedAt: null, termsAcceptedAt: null }) })
+          .where(and(eq(user.id, u.id), eq(user.emailVerified, false)));
       },
       // Someone signing up with an existing address learns nothing on screen; the owner gets an e-mail instead.
       onExistingUserSignUp: async ({ user: u }) => {
@@ -140,12 +158,27 @@ export function createAuth(deps: AuthDeps) {
     },
 
     emailVerification: {
+      // Public sign-up no longer goes through Better Auth (see lib/services/signup.ts), so this link now exists ONLY for
+      // admin-created accounts, which the admin sends explicitly. Nobody is signed in by it: they sign in themselves.
       sendOnSignUp: true,
-      sendOnSignIn: true, // an unverified user who tries to sign in gets a fresh link
-      autoSignInAfterVerification: true,
+      sendOnSignIn: true, // an unverified admin-created user who tries to sign in gets a fresh link
+      autoSignInAfterVerification: false,
       expiresIn: 60 * 60 * 24,
       sendVerificationEmail: async ({ user: u, url }) => {
-        await deps.sendMail(verificationEmail({ to: u.email, name: u.name, url }));
+        if (isAdminCreated(u)) {
+          await deps.sendMail(verificationEmail({ to: u.email, name: u.name, url }));
+        } else {
+          // A legacy self-registered account that was never confirmed: whoever chose its password may not own the mailbox, so
+          // a confirmation link would hand them the account. The owner is pointed at "Forgot password" (a reset proves the
+          // mailbox AND replaces the password).
+          await deps.sendMail(accountNotConfirmedEmail({ to: u.email, forgotUrl: `${deps.baseURL}/forgot-password` }));
+        }
+      },
+      // Same reason, for confirmation links that were already e-mailed before this change: they can no longer confirm such an account.
+      beforeEmailVerification: async (u) => {
+        if (!isAdminCreated(u)) {
+          throw new APIError("FORBIDDEN", { code: "VERIFICATION_LINK_RETIRED", message: "This confirmation link can't be used. Choose “Forgot password” on the sign-in page to finish setting up your account." });
+        }
       },
     },
 
@@ -219,6 +252,15 @@ export function createAuth(deps: AuthDeps) {
         // /admin/create-user (createUser), which is a different route and is not affected.
         if (deps.requireSignUpProof && ctx.path === "/sign-up/email" && !hasSignUpProof()) {
           throw new APIError("FORBIDDEN", { code: "CAPTCHA_REQUIRED", message: "Sign-up must go through the sign-up form." });
+        }
+        // A password-reset token can never be used to give a PENDING sign-up a password. (None is ever e-mailed for one, see
+        // sendResetPassword; this makes that a rule instead of a habit.) Account completion has its own, separate token.
+        if (ctx.path === "/reset-password") {
+          const token = (ctx.body as { token?: unknown } | undefined)?.token || (ctx.query as { token?: unknown } | undefined)?.token;
+          if (typeof token === "string" && token.length > 0) {
+            const [row] = await db.select({ userId: verification.value }).from(verification).where(eq(verification.identifier, `reset-password:${token}`)).limit(1);
+            if (row && (await isPendingSignUp(db, row.userId))) throw new APIError("BAD_REQUEST", { code: "INVALID_TOKEN", message: "Invalid token" });
+          }
         }
         if (!TEMP_PASSWORD_GUARDED_PATHS.has(ctx.path) || !ctx.headers?.get("cookie")) return;
         const current = await getSessionFromCtx(ctx, { disableRefresh: true });

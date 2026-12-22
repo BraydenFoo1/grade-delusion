@@ -232,7 +232,7 @@ test.describe("Manually verify email (admin)", () => {
     await context.close();
   });
 
-  test("verifies with a reason: recorded in the audit log, and the member can then sign in", async ({ browser }) => {
+  test("verifies with a reason: recorded in the audit log, and the member gets in with a password THEY choose", async ({ browser }) => {
     const f = E2E_FIXTURES.pending;
     const { context, page } = await open(browser, "admin");
     await openUserPage(page, f.email, f.name);
@@ -253,8 +253,19 @@ test.describe("Manually verify email (admin)", () => {
     await expect(page.getByText(f.email)).toHaveCount(0);
 
     const member = await open(browser, "anon");
+    // The password typed at sign-up was never tied to the mailbox, so verifying must not switch it on (H-3).
     await signIn(member.page, f.email);
-    await expect(member.page).toHaveURL(/\/dashboard/);
+    await expect(member.page.getByText(/don't match/)).toBeVisible();
+    await member.page.goto("/forgot-password");
+    await member.page.getByLabel("E-mail").fill(f.email);
+    await member.page.getByRole("button", { name: "Send reset link" }).click();
+    await expect(member.page.getByText("Check your inbox.")).toBeVisible();
+    await member.page.goto(linkIn(await latestMail(f.email, /reset/i)));
+    await member.page.getByLabel("New password").fill(NEW_PASSWORD);
+    await member.page.getByRole("button", { name: "Save new password" }).click();
+    await expect(member.page).toHaveURL(/\/sign-in\?notice=reset/);
+    await signIn(member.page, f.email, NEW_PASSWORD);
+    await expect(member.page).toHaveURL(/\/settings\?consent=required/); // and they confirm 13+ and the Terms themselves
     await member.context.close();
     await context.close();
   });

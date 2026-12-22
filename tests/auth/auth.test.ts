@@ -5,6 +5,7 @@ import { suspendUser } from "@/lib/services/users";
 import { createPost } from "@/lib/services/posts";
 import { createTestDb, makeUser, resetDb, type TestDb } from "../helpers/db";
 import { BASE_URL, PASSWORD, cookieFrom, createTestAuth, linkIn, tokenFromLink } from "../helpers/auth";
+import { registerMember } from "../helpers/signup";
 import { noCooldowns, uniqueBody } from "../helpers/fixtures";
 
 let db: TestDb;
@@ -34,68 +35,17 @@ async function errorOf(p: Promise<unknown>) {
 const signUp = (over: Record<string, unknown> = {}) =>
   t.auth.api.signUpEmail({ body: { name: "Mei Ling", email: "mei@example.test", password: PASSWORD, ...over } });
 
+// A verified member made through the real public flow (pending account -> e-mailed link -> the owner completes it).
 async function verifiedUser(email = "mei@example.test") {
-  await signUp({ email });
-  const mail = t.mails.findLast((m) => m.to === email && /confirm/i.test(m.subject))!;
-  await t.auth.api.verifyEmail({ query: { token: tokenFromLink(linkIn(mail)) } });
+  await registerMember(t, db, { email });
 }
 
 const signIn = (email = "mei@example.test", password = PASSWORD, asResponse = false) =>
   t.auth.api.signInEmail({ body: { email, password }, asResponse }) as Promise<never>;
 
-describe("registration and e-mail verification", () => {
-  it("creates an unverified account, records consent, hashes the password and e-mails a link", async () => {
-    await signUp();
-    const [u] = await db.select().from(user).where(eq(user.email, "mei@example.test"));
-    expect(u).toMatchObject({ name: "Mei Ling", emailVerified: false, role: "user", banned: false });
-    expect(u.ageConfirmedAt).toBeInstanceOf(Date);
-    expect(u.termsAcceptedAt).toBeInstanceOf(Date);
-    const [acct] = await db.select().from(account).where(eq(account.userId, u.id));
-    expect(acct.password).toBeTruthy();
-    expect(acct.password).not.toContain(PASSWORD);
-    expect(await db.select().from(session).where(eq(session.userId, u.id))).toHaveLength(0); // no session until verified
-    expect(t.mails).toHaveLength(1);
-    expect(t.mails[0]).toMatchObject({ to: "mei@example.test" });
-    expect(linkIn(t.mails[0])).toContain("/api/auth/verify-email?token=");
-  });
-
-  it("blocks sign-in until the address is verified, and re-sends the link", async () => {
-    await signUp();
-    const before = t.mails.length;
-    expect(await errorOf(signIn())).toMatchObject({ status: 403 });
-    expect(t.mails.length).toBe(before + 1); // sendOnSignIn
-  });
-
-  it("verifies with the e-mailed token, then allows sign-in", async () => {
-    await verifiedUser();
-    expect((await db.select().from(user).where(eq(user.email, "mei@example.test")))[0].emailVerified).toBe(true);
-    const res = await signIn("mei@example.test", PASSWORD, true);
-    expect((res as unknown as Response).status).toBe(200);
-    const cookie = cookieFrom(res as unknown as Response);
-    expect(cookie).toContain("gd.session_token");
-    const s = await t.auth.api.getSession({ headers: new Headers({ cookie }) });
-    expect(s?.user.email).toBe("mei@example.test");
-  });
-
-  it("rejects a tampered or reused verification token", async () => {
-    await signUp();
-    const token = tokenFromLink(linkIn(t.mails[0]));
-    expect(await errorOf(t.auth.api.verifyEmail({ query: { token: `${token}x` } }))).not.toBeNull();
-    await t.auth.api.verifyEmail({ query: { token } });
-    expect((await db.select().from(user))[0].emailVerified).toBe(true);
-  });
-
-  it("does not reveal whether an e-mail is already registered (and warns the owner instead)", async () => {
-    await verifiedUser();
-    const mailsBefore = t.mails.length;
-    const again = await signUp({ name: "Impostor" });
-    expect(again).toBeTruthy(); // same success shape as a fresh sign-up
-    expect(await db.select().from(user)).toHaveLength(1);
-    expect((await db.select().from(user))[0].name).toBe("Mei Ling"); // untouched
-    const warning = t.mails.slice(mailsBefore).find((m) => /already|tried/i.test(m.subject));
-    expect(warning?.to).toBe("mei@example.test");
-  });
-
+// Public sign-up itself (pending accounts, completion links, consent, repeated registration, scanners...) is covered in
+// tests/auth/signup-completion.test.ts. What stays here is sign-in behaviour for registered members.
+describe("sign-in for registered members", () => {
   it("gives the same error for a wrong password and an unknown account", async () => {
     await verifiedUser();
     const wrong = await errorOf(signIn("mei@example.test", "not the password at all"));
@@ -105,16 +55,13 @@ describe("registration and e-mail verification", () => {
     expect(wrong?.message).toBe(unknown?.message);
   });
 
-  it("enforces the password policy and the display-name rules", async () => {
-    expect(await errorOf(signUp({ password: "short" }))).not.toBeNull();
-    expect(await errorOf(signUp({ name: "sam@example.com" }))).not.toBeNull();
-    expect(await errorOf(signUp({ name: "<script>alert(1)</script>" }))).not.toBeNull();
-    expect(await db.select().from(user)).toHaveLength(0);
-  });
-
-  it("lower-cases e-mail addresses", async () => {
-    await signUp({ email: "MEI@Example.TEST" });
-    expect((await db.select().from(user))[0].email).toBe("mei@example.test");
+  it("allows sign-in after the owner completes sign-up, with a normal session cookie", async () => {
+    await verifiedUser();
+    const res = (await signIn("mei@example.test", PASSWORD, true)) as unknown as Response;
+    expect(res.status).toBe(200);
+    const cookie = cookieFrom(res);
+    expect(cookie).toContain("gd.session_token");
+    expect((await t.auth.api.getSession({ headers: new Headers({ cookie }) }))?.user.email).toBe("mei@example.test");
   });
 });
 

@@ -7,7 +7,8 @@ import { authSecret, baseUrl, isLocalOverride, isProduction } from "@/lib/env";
 import { ipBucket } from "@/lib/platform/ip";
 import type { AppDb } from "@/lib/db/types";
 import { createTestDb } from "../helpers/db";
-import { PASSWORD, cookieFrom, linkIn, tokenFromLink } from "../helpers/auth";
+import { completeSignUp, startSignUp } from "@/lib/services/signup";
+import { PASSWORD, cookieFrom } from "../helpers/auth";
 
 afterEach(() => vi.unstubAllEnvs());
 
@@ -81,8 +82,10 @@ describe("session cookies in production", () => {
         mails.push(m);
       },
     });
-    await auth.api.signUpEmail({ body: { name: "Prod User", email: "prod@example.test", password: PASSWORD } });
-    await auth.api.verifyEmail({ query: { token: tokenFromLink(linkIn(mails[0] as never)) } });
+    // the real public flow: a pending account, the e-mailed link, the owner completing it (no password exists before that)
+    await startSignUp(db as unknown as AppDb, auth, { name: "Prod User", email: "prod@example.test" }, { sendMail: (m) => void mails.push(m), baseURL: "https://grade-delusion.example" });
+    const link = mails[0].text.match(/https?:\/\/\S+/)![0];
+    await completeSignUp(db as unknown as AppDb, auth, { token: new URL(link).searchParams.get("token"), name: "Prod User", password: PASSWORD, confirmPassword: PASSWORD, createdByMe: true, ageConfirmed: true, termsAccepted: true });
     const res = (await auth.api.signInEmail({ body: { email: "prod@example.test", password: PASSWORD }, asResponse: true })) as unknown as Response;
     expect(res.status).toBe(200);
     const session = res.headers.getSetCookie().find((c) => c.includes("session_token"))!;

@@ -11,7 +11,7 @@ export const metadata: Metadata = { title: "Sign in" };
 export default async function SignInPage({ searchParams }: { searchParams: Promise<{ next?: string; notice?: string }> }) {
   const { next, notice } = await searchParams;
   if (await getActor()) redirect(safeNext(next));
-  const known = notice === "reset" || notice === "verified" || notice === "deleted" ? notice : undefined;
+  const known = notice === "reset" || notice === "verified" || notice === "completed" || notice === "deleted" ? notice : undefined;
   return (
     <AuthCard
       title="Welcome back"

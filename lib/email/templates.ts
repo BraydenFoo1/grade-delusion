@@ -75,6 +75,41 @@ export function deleteAccountEmail(p: { to: string; name: string; url: string })
   };
 }
 
+/**
+ * The one e-mail that finishes a sign-up. It deliberately does NOT greet the person by the display name: that name was typed
+ * by whoever filled in the form, who may not be the mailbox owner. Nothing exists in a usable form until this link is used.
+ */
+export function completeSignUpEmail(p: { to: string; url: string }): Mail {
+  return {
+    to: p.to,
+    subject: "Finish creating your Grade Delusion account",
+    text: `Hello,\n\nSomeone (hopefully you) started creating a Grade Delusion account with this address. To finish, open this link, choose a password and confirm that you're 13 or older and accept the Terms and Privacy Policy:\n${p.url}\n\nThe link works once, for 24 hours. Nothing is active until you use it, and opening the link alone changes nothing.\n\nDidn't create this account? Open the link and choose "I didn't create this account", or just ignore this e-mail.`,
+    html: layout({
+      preview: "Choose a password to finish creating your account.",
+      heading: "Finish creating your account",
+      body: "<p>Someone (hopefully you) started creating a Grade Delusion account with this address.</p><p>Open the link, choose a password and confirm that you&rsquo;re 13 or older and accept the Terms and Privacy Policy. The link works once, for 24 hours.</p><p>Nothing is active until you use it, and opening the link alone changes nothing.</p><p><b>Didn&rsquo;t create this account?</b> Open the link and choose &ldquo;I didn&rsquo;t create this account&rdquo;, or just ignore this e-mail.</p>",
+      cta: { label: "Finish creating my account", url: p.url },
+      footer: esc(FOOTER),
+    }),
+  };
+}
+
+/** For an account that was never confirmed (and can't use an old confirmation link): the way forward is "Forgot password". */
+export function accountNotConfirmedEmail(p: { to: string; forgotUrl: string }): Mail {
+  return {
+    to: p.to,
+    subject: "Finish setting up your Grade Delusion account",
+    text: `Hello,\n\nSomeone tried to sign in to a Grade Delusion account for this address, but it was never finished. To finish, choose a password here:\n${p.forgotUrl}\n\nIf this wasn't you, you can ignore this e-mail.`,
+    html: layout({
+      preview: "Choose a password to finish your account.",
+      heading: "Finish setting up your account",
+      body: "<p>Someone tried to sign in to a Grade Delusion account for this address, but it was never finished.</p><p>Use <b>Forgot password</b> to choose a password and finish setting it up.</p>",
+      cta: { label: "Choose a password", url: p.forgotUrl },
+      footer: esc(FOOTER),
+    }),
+  };
+}
+
 /** Sent to the owner when someone tries to sign up with their address (the sign-up page itself stays neutral). */
 export function existingAccountEmail(p: { to: string; name: string; signInUrl: string }): Mail {
   return {

@@ -6,7 +6,8 @@ import { user } from "@/lib/db/schema";
 import { actorFromSessionUser, assertAdmin, assertStaff, type Actor } from "@/lib/platform/actor";
 import { AppError } from "@/lib/platform/errors";
 import { createTestDb, makeUser, resetDb, type TestDb } from "../helpers/db";
-import { PASSWORD, cookieFrom, createTestAuth, linkIn, tokenFromLink } from "../helpers/auth";
+import { PASSWORD, cookieFrom, createTestAuth } from "../helpers/auth";
+import { registerMember } from "../helpers/signup";
 
 let db: TestDb;
 let close: () => Promise<void>;
@@ -19,8 +20,7 @@ beforeEach(async () => {
 });
 
 async function signedIn(email: string) {
-  await t.auth.api.signUpEmail({ body: { name: "Role Tester", email, password: PASSWORD } });
-  await t.auth.api.verifyEmail({ query: { token: tokenFromLink(linkIn(t.mails.findLast((m) => m.to === email)!)) } });
+  await registerMember(t, db, { email, name: "Role Tester" });
   const res = (await t.auth.api.signInEmail({ body: { email, password: PASSWORD }, asResponse: true })) as unknown as Response;
   return new Headers({ cookie: cookieFrom(res) });
 }

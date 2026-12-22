@@ -37,7 +37,7 @@ for (const [path, title] of [
     await page.goto(path);
     await expect(page).toHaveTitle(title);
     await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", `https://gradedelusion.tech${path}`);
-    await expect(page.getByText("Last updated: 22 December 2026")).toBeVisible();
+    await expect(page.getByText("Last updated: 24 December 2026")).toBeVisible();
     await expect(page.getByRole("navigation", { name: "Main" })).toBeVisible();
   });
 }
@@ -122,6 +122,16 @@ test("the site says that posts are reviewed first and comments are not", async (
   await expect(page.getByRole("complementary", { name: "Summary" })).toContainText(/Comments are not:.*straight away/);
   await page.goto("/community");
   await expect(page.getByRole("complementary", { name: "How posts get here" })).toContainText(/Comments appear straight away/);
+});
+
+// The data itself is pinned against the real integration in tests/auth/dash-disclosure.test.ts.
+test("Privacy: names Better Auth Dash, what it receives, when and why, and makes no promise about how long it keeps it", async ({ page }) => {
+  await page.goto("/privacy");
+  const article = page.getByRole("article");
+  await expect(page.getByRole("heading", { level: 3, name: "Sign-in records sent to Better Auth" })).toBeVisible();
+  for (const text of ["Better Auth Dash", "monitor sign-in activity", "fails to sign in", "when an account is deleted", "display name, e-mail address and account ID", "ID for the sign-in session", "IP address and the country", "even if it has no account here", "does not automatically delete records already sent to Better Auth", "doesn't give one fixed period"])
+    await expect(article).toContainText(text);
+  await expect(page.getByRole("complementary", { name: "Summary" })).toContainText("Better Auth, receives a record of sign-in activity");
 });
 
 test("Privacy: names each thing a public profile shows", async ({ page }) => {

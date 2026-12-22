@@ -237,7 +237,7 @@ export function DeleteAccountForm() {
   return (
     <form onSubmit={submit} className="space-y-4">
       <Notice tone="error">
-        <b>This can&apos;t be undone.</b> Your account, posts, comments and reactions are deleted for good. Moderation records that mention your user id (not your name or e-mail) are kept, as described in the Privacy Policy.
+        <b>This can&apos;t be undone.</b> Your account, posts, comments and reactions are deleted for good. Moderation records that mention your user id (not your name or e-mail) are kept, and sign-in records already sent to Better Auth are not deleted automatically, as described in the Privacy Policy.
       </Notice>
       {error ? <Notice tone="error">{error}</Notice> : null}
       <Field label="Enter your password to confirm" htmlFor={`${id}-pw`}>

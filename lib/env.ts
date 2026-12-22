@@ -4,6 +4,8 @@
 // Documented in docs/ENVIRONMENT.md. Real values live in .env.local (git-ignored) and in Vercel's
 // environment settings, never in the repository.
 
+import { site } from "./site";
+
 /**
  * Explicit opt-in for running a PRODUCTION BUILD on this machine (end-to-end tests, local preview with
  * `next start`): it turns on the local fallbacks (embedded database, dev e-mail outbox, dev secret).
@@ -35,10 +37,29 @@ export function authSecret(): string {
   return DEV_AUTH_SECRET;
 }
 
+/** True on a Vercel Preview deployment. */
+const isPreview = () => process.env.VERCEL_ENV === "preview";
+
+const hostOf = (url: string | undefined): string | undefined => {
+  try {
+    return url ? new URL(url.includes("://") ? url : `https://${url}`).host.toLowerCase() : undefined;
+  } catch {
+    return undefined;
+  }
+};
+
+/** Does this address belong to the live site? (Its canonical domain, with or without www, or the one Vercel reports.) */
+function isLiveSiteUrl(url: string): boolean {
+  const host = hostOf(url)?.replace(/^www\./, "");
+  return host !== undefined && [hostOf(site.url), hostOf(process.env.VERCEL_PROJECT_PRODUCTION_URL?.trim())].includes(host);
+}
+
 /** Public base URL of this deployment (used in e-mail links and for the origin check). */
 export function baseUrl(): string {
   const explicit = process.env.BETTER_AUTH_URL?.trim() || process.env.NEXT_PUBLIC_SITE_URL?.trim();
-  if (explicit) return explicit.replace(/\/+$/, "");
+  // A Preview must never act as the live site: with the live URL here, the links it e-mails would open Production. So that value
+  // is ignored on a Preview, and its own address (below) is used.
+  if (explicit && !(isPreview() && isLiveSiteUrl(explicit))) return explicit.replace(/\/+$/, "");
   // VERCEL_URL is the per-deployment host, so it is only right for previews. On production it would put
   // an unstable *.vercel.app host in every e-mail link and origin check, so production must set the URL.
   const vercel = process.env.VERCEL_ENV === "production" ? undefined : process.env.VERCEL_URL?.trim();
@@ -56,7 +77,8 @@ export function extraTrustedOrigins(): string[] {
   // Host names Vercel injects for THIS deployment (its production alias, its preview URL, its branch URL). They are
   // set by the platform, not by visitors, so trusting them is safe, and it stops sign-in from failing with
   // "invalid origin" when a member reaches the site through a second address of the same deployment.
-  const vercel = ["VERCEL_PROJECT_PRODUCTION_URL", "VERCEL_URL", "VERCEL_BRANCH_URL"]
+  // A Preview trusts only its own addresses, not the live site.
+  const vercel = [...(isPreview() ? [] : ["VERCEL_PROJECT_PRODUCTION_URL"]), "VERCEL_URL", "VERCEL_BRANCH_URL"]
     .map((k) => process.env[k]?.trim())
     .filter((h): h is string => Boolean(h) && /^[a-z0-9.-]+$/i.test(h as string))
     .map((h) => `https://${h}`);

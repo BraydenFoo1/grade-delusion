@@ -4,6 +4,7 @@ import { user } from "@/lib/db/schema";
 import type { AppDb } from "@/lib/db/types";
 import type { Actor } from "@/lib/platform/actor";
 import { parse } from "@/lib/platform/validation";
+import { legal } from "@/lib/site";
 import { recordAudit } from "./audit";
 
 // The same two declarations, with the same wording, as public sign-up (signUpInput). Strict: nothing else is accepted,
@@ -34,5 +35,5 @@ export async function confirmConsent(db: AppDb, actor: Actor, input: unknown): P
     })
     .where(and(eq(user.id, actor.id), or(sql`${user.ageConfirmedAt} is null`, sql`${user.termsAcceptedAt} is null`)))
     .returning({ id: user.id });
-  if (updated.length === 1) await recordAudit(db, { actor, action: "account.consent_confirmed", targetType: "user", targetId: actor.id, details: { via: "first-sign-in" } });
+  if (updated.length === 1) await recordAudit(db, { actor, action: "account.consent_confirmed", targetType: "user", targetId: actor.id, details: { via: "first-sign-in", termsVersion: legal.version, privacyVersion: legal.version } });
 }

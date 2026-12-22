@@ -7,7 +7,8 @@ import { eq } from "drizzle-orm";
 import { user } from "@/lib/db/schema";
 import { AUTH_BASE_PATH, INFRA_ALLOWED_PATHS, DASH_SAFE_OPTIONS, INFRA_SCRUBBED_PATHS, infraSecrets, isBlockedInfraPath, isScrubbedInfraPath, scrubInfraConfig, scrubInfraResponse } from "@/lib/auth/infra-surface";
 import { createTestDb, resetDb, type TestDb } from "../helpers/db";
-import { BASE_URL, PASSWORD, createTestAuth, linkIn, tokenFromLink } from "../helpers/auth";
+import { BASE_URL, PASSWORD, createTestAuth } from "../helpers/auth";
+import { registerMember, startMember } from "../helpers/signup";
 
 const KEY = "test-infra-api-key-0123456789abcdef";
 
@@ -131,12 +132,14 @@ describe("with BETTER_AUTH_API_KEY set", () => {
   it("keeps working: sign-up, e-mail verification, sign-in, our consent rules and the one-admin delete rule", async () => {
     captureNetwork();
     const t = createTestAuth(db, { infraApiKey: KEY });
-    await t.auth.api.signUpEmail({ body: { name: "Mei Ling", email: "mei@example.test", password: PASSWORD } });
-    const [u] = await db.select().from(user).where(eq(user.email, "mei@example.test"));
-    expect(u).toMatchObject({ role: "user", banned: false, emailVerified: false });
+    const member = async () => (await db.select().from(user).where(eq(user.email, "mei@example.test")))[0];
+    await startMember(t, db, { email: "mei@example.test" });
+    expect(await member()).toMatchObject({ role: "user", banned: false, emailVerified: false, ageConfirmedAt: null, termsAcceptedAt: null });
+    await registerMember(t, db); // the owner finishes through the e-mailed link
+    const u = await member();
+    expect(u.emailVerified).toBe(true);
     expect(u.ageConfirmedAt).toBeInstanceOf(Date);
     expect(u.termsAcceptedAt).toBeInstanceOf(Date);
-    await t.auth.api.verifyEmail({ query: { token: tokenFromLink(linkIn(t.mails.findLast((m) => /confirm/i.test(m.subject))!)) } });
     const res = (await t.auth.api.signInEmail({ body: { email: "mei@example.test", password: PASSWORD }, asResponse: true })) as Response;
     expect(res.status).toBe(200);
     // our own exposure rules are unchanged: raw sign-up and the admin plugin's HTTP routes are still off
@@ -149,8 +152,7 @@ describe("with BETTER_AUTH_API_KEY set", () => {
   it("outbound traffic goes only to Better Auth's own hosts and never carries a password or session token (recorded for review)", async () => {
     const calls = captureNetwork();
     const t = createTestAuth(db, { infraApiKey: KEY });
-    await t.auth.api.signUpEmail({ body: { name: "Mei Ling", email: "mei@example.test", password: PASSWORD } });
-    await t.auth.api.verifyEmail({ query: { token: tokenFromLink(linkIn(t.mails.findLast((m) => /confirm/i.test(m.subject))!)) } });
+    await registerMember(t, db);
     await t.auth.api.signInEmail({ body: { email: "mei@example.test", password: PASSWORD } });
     await new Promise((r) => setTimeout(r, 300)); // event tracking is fire-and-forget
     const hosts = [...new Set(calls.map((c) => new URL(c.url).hostname))];

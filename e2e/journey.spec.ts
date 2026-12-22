@@ -1,6 +1,6 @@
 import { expect, test, type Browser } from "@playwright/test";
 import { E2E_BASE_URL, E2E_PASSWORD } from "./constants";
-import { authState, latestMail, linkIn, registerAndVerify, signIn, signUp, uniqueText } from "./helpers";
+import { authState, completeFromMail, latestMail, linkIn, registerAndVerify, signIn, signUp, uniqueText } from "./helpers";
 
 // One story, told in order: a new student joins, posts, is moderated, gets reactions, comments and a report,
 // and a moderator removes the post. Serial because each step builds on the one before.
@@ -15,21 +15,29 @@ async function asUser(browser: Browser, who: "admin" | "mod" | "fan") {
   return { context, page: await context.newPage() };
 }
 
-test("a new student signs up and cannot sign in until the e-mail is confirmed", async ({ page }) => {
+test("a new student signs up, cannot sign in until THEY finish via the e-mailed link, and is then signed in", async ({ page }) => {
   await signUp(page, "Sam Student", email);
   await expect(page.getByRole("heading", { name: "Check your e-mail" })).toBeVisible();
 
-  // Unconfirmed: sign-in is refused, and a fresh link is sent.
+  // Nobody has a password yet: sign-in fails like any unknown account (no hint that the address is registered).
   await signIn(page, email);
-  await expect(page.getByText("Confirm your e-mail first")).toBeVisible();
+  await expect(page.getByText(/don't match/i)).toBeVisible();
   await expect(page).toHaveURL(/\/sign-in/);
 
-  // The link in the e-mail confirms the address and signs them in.
-  const mail = await latestMail(email, /confirm/i);
+  // Opening the link (as a scanner would) changes nothing; the form on that page finishes the account.
+  const mail = await latestMail(email, /finish creating/i);
   await page.goto(linkIn(mail));
+  await expect(page.getByRole("heading", { name: "Did you personally create this Grade Delusion account?" })).toBeVisible();
+  await page.goto(linkIn(mail)); // a second open is harmless too
+  await completeFromMail(page, email);
+
+  await expect(page.getByText("E-mail confirmed, welcome aboard.")).toBeVisible();
+
+  // The password they chose also works for an ordinary sign-in.
+  await page.context().clearCookies();
+  await signIn(page, email);
   await expect(page).toHaveURL(/\/dashboard/);
   await expect(page.getByRole("heading", { name: /Hi, Sam Student/ })).toBeVisible();
-  // (The welcome banner only rides on the very first link; this one came from the sign-in attempt.)
 });
 
 test("signing up again with the same address reveals nothing", async ({ page }) => {

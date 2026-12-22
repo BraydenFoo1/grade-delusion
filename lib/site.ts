@@ -37,7 +37,13 @@ export const business = {
 } as const;
 
 export const legal = {
-  lastUpdated: "22 December 2026",
+  lastUpdated: "24 December 2026",
+  /**
+   * Machine-readable version of the Terms and the Privacy Policy (they share one "last updated" date). Written to the
+   * audit log when a person accepts them, so there is a record of WHICH wording was accepted. Change it together with
+   * `lastUpdated` (a test pins that the two agree).
+   */
+  version: "2026-12-24",
   privacy: "/privacy",
   terms: "/terms",
   /**

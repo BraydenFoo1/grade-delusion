@@ -22,6 +22,7 @@ data, content injection (XSS), abuse and spam, and harm to minors. Each is addre
 | Injection | All SQL via Drizzle (parameterised); `LIKE` wildcards in search are escaped; inputs validated with Zod; DB CHECK constraints as a second line. | `tests/services/posts.test.ts` |
 | Open redirect | `?next=` is only honoured for same-site paths. | `e2e/security.spec.ts` |
 | Brute force / abuse | Better Auth limiter (database-backed) for auth routes; application limiter for posts, comments, reports, reactions, sign-ups; honeypot; spam heuristics; duplicate detection. | `tests/auth`, `tests/services/*` |
+| Pre-account takeover (registering someone else's address) | A pending account has **no password** until the mailbox owner, via a single-use link, sets one or rejects the registration. See `docs/AUTHENTICATION.md`. | `tests/auth/signup-completion.test.ts`, `tests/security/signup-flow-actions.test.ts`, `e2e/signup-ownership.spec.ts` |
 | Tampering with history | `audit_log` and `moderation_action` are append-only **in the database** (trigger). | `tests/db/schema.test.ts` |
 | Secrets | Only in `.env.local` / Vercel. Production refuses to start without them. Scripts never read `.env.local` and refuse remote databases without `--confirm`. | `docs/ENVIRONMENT.md` |
 | Headers | CSP (`frame-ancestors 'none'`, `object-src 'none'`, `base-uri 'self'`, `form-action 'self'`), HSTS (production), `X-Frame-Options`, `nosniff`, `Referrer-Policy`, `Permissions-Policy`, COOP; private areas also send `X-Robots-Tag: noindex`. | `e2e/security.spec.ts` |

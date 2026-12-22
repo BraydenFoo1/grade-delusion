@@ -349,8 +349,7 @@ test.describe("accessibility: best practices and interactive states", () => {
     await v.page.goto("/sign-up");
     await v.page.getByLabel("Display name").fill("x");
     await v.page.getByLabel("E-mail").fill("not-an-email");
-    await v.page.getByLabel("Password", { exact: true }).fill("short");
-    await v.page.getByRole("button", { name: "Create account" }).click();
+    await v.page.getByRole("button", { name: "E-mail me a link" }).click();
     await scan(v.page, "sign-up with browser validation showing");
     await v.context.close();
 

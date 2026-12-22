@@ -122,13 +122,13 @@ describe("enforcement boundary", () => {
     expect(block.slice(0, 260)).toMatch(/delete\(sessionTable\)[\s\S]*return null/);
   });
 
-  it("every server action in app/actions goes through run() (so through actorOrThrow), except sign-up", () => {
+  it("every server action in app/actions goes through run() (so through actorOrThrow), except the public sign-up steps", () => {
     for (const f of readdirSync("app/actions")) {
       const src = readFileSync(`app/actions/${f}`, "utf8");
       const bodies = src.split(/^export async function /m).slice(1);
       for (const b of bodies) {
         const name = b.slice(0, b.indexOf("("));
-        if (name === "signUpAction") continue;
+        if (["signUpAction", "completeSignUpAction", "rejectSignUpAction"].includes(name)) continue; // public, pre-account: guarded by CAPTCHA, throttles and the single-use link
         expect(b, `${f}:${name}`).toMatch(/\brun\(/);
       }
     }

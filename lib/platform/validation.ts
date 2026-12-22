@@ -120,6 +120,11 @@ export const password = z
   .min(LIMITS.passwordMin, `Use at least ${LIMITS.passwordMin} characters.`)
   .max(LIMITS.passwordMax, `Use at most ${LIMITS.passwordMax} characters.`);
 
+/**
+ * Public sign-up asks for a display name and an e-mail address ONLY. No password and no age / Terms declarations: those
+ * are given by the person who owns the mailbox, on the account-completion page (completeSignUpInput), so nobody can
+ * register an address, set its password or accept the Terms on someone else's behalf.
+ */
 export const signUpInput = z.object({
   name: displayName,
   // Trim and lowercase first: people paste addresses with stray spaces.
@@ -127,12 +132,32 @@ export const signUpInput = z.object({
     .string({ error: "Enter your e-mail address." })
     .transform((v) => v.trim().toLowerCase())
     .pipe(z.email("Enter a valid e-mail address.").max(254, "That e-mail address is too long.")),
-  password,
-  ageConfirmed: z.literal(true, { error: "You must be 13 or older to join." }),
-  termsAccepted: z.literal(true, { error: "Accept the terms and privacy policy to continue." }),
   /** Honeypot: real people never see this field. */
   website: z.string().max(0).optional(),
 });
+
+/** The single-use link token (a 43-character URL-safe string; the bounds only reject junk early). */
+const linkToken = z.string({ error: "This link is incomplete." }).min(20, "This link is incomplete.").max(200, "This link is incomplete.");
+
+/** What the mailbox owner submits to finish creating their account. Strict: nothing else is accepted (no user id, no timestamps). */
+export const completeSignUpInput = z
+  .object({
+    token: linkToken,
+    name: displayName,
+    password,
+    /** The same password typed again. Compared here on the server too, then dropped: only `password` is ever used. */
+    confirmPassword: z.string({ error: "Type your password again." }).min(1, "Type your password again.").max(LIMITS.passwordMax, "The passwords don't match."),
+    /** "I personally created this account." A safeguard against a careless click, NOT proof of anything: the security comes from
+     *  the token (mailbox ownership) and from the fact that no password exists until this submission sets one. */
+    createdByMe: z.literal(true, { error: "Confirm that you created this account, or choose “I didn't create this account”." }),
+    ageConfirmed: z.literal(true, { error: "You must be 13 or older to join." }),
+    termsAccepted: z.literal(true, { error: "Accept the terms and privacy policy to continue." }),
+  })
+  .strict()
+  .refine((v) => v.password === v.confirmPassword, { path: ["confirmPassword"], error: "The passwords don't match. Type the same one twice." });
+
+/** Rejecting a registration needs the link token and nothing else. */
+export const rejectSignUpInput = z.object({ token: linkToken }).strict();
 
 export const profileInput = z.object({
   name: displayName,

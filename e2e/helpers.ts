@@ -34,26 +34,34 @@ export const linkIn = (mail: Mail): string => {
   return m[0];
 };
 
-/** Fill the sign-up form (13+ and terms ticked) and submit it. */
-export async function signUp(page: Page, name: string, email: string, password = E2E_PASSWORD) {
+/** Fill the sign-up form (a display name and an e-mail address only: the owner chooses the password later) and submit it. */
+export async function signUp(page: Page, name: string, email: string) {
   await page.goto("/sign-up");
   await page.getByLabel("Display name").fill(name);
   await page.getByLabel("E-mail").fill(email);
-  await page.getByLabel("Password", { exact: true }).fill(password);
-  await page.getByLabel("I'm 13 or older.").check();
-  await page.getByLabel(/I agree to the/).check();
   await page.getByLabel(/I'm not a robot/).check(); // local test stand-in for reCAPTCHA (see playwright.config.ts)
-  await page.getByRole("button", { name: "Create account" }).click();
+  await page.getByRole("button", { name: "E-mail me a link" }).click();
   await expect(page).toHaveURL(/\/check-email/);
 }
 
-/** Sign up, then open the confirmation link from the e-mail: lands signed in on the dashboard. */
-export async function registerAndVerify(page: Page, name: string, email: string, password = E2E_PASSWORD) {
-  await signUp(page, name, email, password);
-  const mail = await latestMail(email, /confirm/i);
+/** Open the e-mailed "finish creating your account" link, choose a password, confirm 13+ and the Terms. Lands signed in on the dashboard. */
+export async function completeFromMail(page: Page, email: string, password = E2E_PASSWORD) {
+  const mail = await latestMail(email, /finish creating/i);
   await page.goto(linkIn(mail));
+  await page.getByLabel("I personally created this account.").check();
+  await page.getByRole("button", { name: "Yes, continue" }).click();
+  await page.getByLabel("Create password").fill(password);
+  await page.getByLabel("Confirm password").fill(password);
+  await page.getByLabel("I'm 13 or older.").check();
+  await page.getByLabel(/I agree to the/).check();
+  await page.getByRole("button", { name: "Create my account" }).click();
   await expect(page).toHaveURL(/\/dashboard\?welcome=1/);
-  await expect(page.getByText("E-mail confirmed, welcome aboard.")).toBeVisible();
+}
+
+/** Sign up, finish via the e-mailed link: signed in, on the dashboard. */
+export async function registerAndVerify(page: Page, name: string, email: string, password = E2E_PASSWORD) {
+  await signUp(page, name, email);
+  await completeFromMail(page, email, password);
 }
 
 export async function signIn(page: Page, email: string, password = E2E_PASSWORD) {
