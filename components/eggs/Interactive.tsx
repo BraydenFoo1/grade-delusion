@@ -132,7 +132,7 @@ export function RevealSticker({
           onClick={reveal}
           onFocus={reveal}
           onBlur={hide}
-          className="stamp cursor-help touch-manipulation bg-mint px-2.5 py-1.5 text-sm transition-transform hover:rotate-0 sm:text-base"
+          className="stamp cursor-help touch-manipulation bg-sun px-2.5 py-1.5 text-sm transition-transform hover:rotate-0 sm:text-base"
           style={{ rotate: "7deg" }}
         >
           {front}

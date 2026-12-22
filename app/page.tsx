@@ -2,11 +2,9 @@ import Navbar from "@/components/Navbar";
 import Hero from "@/components/Hero";
 import Marquee from "@/components/Marquee";
 import WhatIs from "@/components/WhatIs";
-import DelusionLevels from "@/components/DelusionLevels";
 import DelusionFeed from "@/components/DelusionFeed";
-import DelusionGenerator from "@/components/DelusionGenerator";
-import DelusionTest from "@/components/DelusionTest";
-import ExamCountdown from "@/components/ExamCountdown";
+import ToolsSection from "@/components/ToolsSection";
+import CommunityIntro from "@/components/CommunityIntro";
 import StudentParentSwitcher from "@/components/StudentParentSwitcher";
 import GradeSolution from "@/components/GradeSolution";
 import JoinSocials from "@/components/JoinSocials";
@@ -60,12 +58,10 @@ export default function Home() {
       <main id="main">
         <Hero />
         <Marquee />
-        <WhatIs />
-        <DelusionLevels />
+        <ToolsSection />
         <DelusionFeed />
-        <DelusionGenerator />
-        <DelusionTest />
-        <ExamCountdown />
+        <CommunityIntro />
+        <WhatIs />
         <GradeSolution />
         <ExploreSection />
         <JoinSocials />

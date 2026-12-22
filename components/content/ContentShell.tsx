@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import Footer from "../Footer";
-import Logo from "../Logo";
+import Navbar from "../Navbar";
 import { Note } from "../eggs/Decor";
 import { Floating, Sparkle, Star } from "../ui/Doodles";
 import { RelatedLinks } from "./Blocks";
@@ -11,8 +11,8 @@ import { cn } from "@/lib/utils";
 const accents = {
   sun: "bg-sun text-ink",
   hot: "bg-hot text-ink",
-  volt: "bg-volt text-paper",
-  mint: "bg-mint text-ink",
+  volt: "bg-ink text-paper",
+  mint: "bg-paper text-ink",
 } as const;
 
 export type Crumb = { name: string; path: string };
@@ -54,36 +54,16 @@ export default function ContentShell({
       >
         Skip to content
       </a>
+      <Navbar />
       <header className={cn("dots relative overflow-hidden border-b-[3px] border-ink", accents[accent])}>
-        <Floating className="right-[7%] top-28 hidden sm:block" dur={6}>
+        <Floating className="right-[7%] top-32 hidden sm:block" dur={6}>
           <Star className="size-10 text-paper" />
         </Floating>
         <Floating className="bottom-10 right-[18%] hidden lg:block" dur={7} delay={1}>
           <Sparkle className="size-8 text-mint" />
         </Floating>
 
-        <div className="relative z-10 mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-5 sm:px-6">
-          <Logo href="/" />
-          <nav aria-label="Main" className="flex items-center gap-1 sm:gap-2">
-            <ul className="hidden items-center gap-1 md:flex">
-              {[pages.studentMemes, pages.examDelusions, pages.blog].map((l) => (
-                <li key={l.path}>
-                  <a
-                    href={l.path}
-                    className="rounded-full px-3 py-1.5 text-sm font-bold uppercase tracking-wide transition-colors hover:bg-paper hover:text-ink"
-                  >
-                    {l.label}
-                  </a>
-                </li>
-              ))}
-            </ul>
-            <a href="/" className="brutal-btn bg-paper px-4 py-2 text-sm text-ink">
-              <span aria-hidden>←</span> Home
-            </a>
-          </nav>
-        </div>
-
-        <div className="relative mx-auto max-w-6xl px-4 pb-14 pt-4 sm:px-6 sm:pb-20">
+        <div className="relative mx-auto max-w-6xl px-4 pb-14 pt-28 sm:px-6 sm:pb-20 sm:pt-32">
           <nav aria-label="Breadcrumb">
             <ol className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm font-bold">
               {trail.map((crumb, i) => (

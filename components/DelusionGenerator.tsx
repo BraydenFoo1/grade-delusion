@@ -1,10 +1,9 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import Reveal from "./ui/Reveal";
 import { Note, Warning } from "./eggs/Decor";
 import { FoundOnMount, StarEgg } from "./eggs/Interactive";
-import { BurstLayer, Eyebrow, Floating, Splash } from "./ui/Doodles";
+import { BurstLayer, Floating } from "./ui/Doodles";
 import { useBurst, useClipboard } from "@/lib/hooks";
 import {
   DEFAULT_SCENARIO,
@@ -122,26 +121,17 @@ export default function DelusionGenerator() {
   };
 
   return (
-    <section
-      id="generator"
-      aria-labelledby="generator-title"
-      className="cut-r relative overflow-hidden bg-hot py-16 sm:py-24"
-    >
-      <Splash className="pointer-events-none absolute -left-28 -top-20 w-60 text-sun sm:-left-24 sm:top-10 sm:w-96" />
-      <Floating decorative={false} className="right-[8%] top-14 z-10" dur={5}>
-        <StarEgg id="star" starClassName="size-12 text-sun" />
-      </Floating>
-      <Floating className="bottom-16 left-[45%] hidden text-4xl lg:block" dur={6} delay={1}>
-        🔥
+    <section id="generator" aria-labelledby="generator-title" className="relative">
+      <Floating decorative={false} className="right-0 -top-2 z-10" dur={5}>
+        <StarEgg id="star" starClassName="size-10 text-sun" />
       </Floating>
 
-      <div className="relative mx-auto grid max-w-7xl items-center gap-14 px-4 sm:px-6 lg:grid-cols-2 lg:gap-16">
-        <Reveal>
-          <Eyebrow n="04">mini-game</Eyebrow>
-          <h2 id="generator-title" className="section-title">
-            Generate your <span className="brush">delusion</span>
-          </h2>
-          <p className="mt-6 max-w-lg text-xl font-medium leading-relaxed">
+      <div className="relative grid grid-cols-1 items-start gap-12 lg:grid-cols-2 lg:gap-16">
+        <div>
+          <h3 id="generator-title" className="font-display text-3xl uppercase leading-none sm:text-4xl">
+            Generate your <span className="hl">delusion</span>
+          </h3>
+          <p className="mt-3 max-w-lg text-lg leading-relaxed">
             One button. Infinite confidence. Zero accountability. The patented* Delusion-O-Matic™ produces the exact
             lie you&apos;ll tell yourself before your next exam.
           </p>
@@ -162,9 +152,9 @@ export default function DelusionGenerator() {
               <Note>according to my calculations (I guessed).</Note>
             )}
           </p>
-        </Reveal>
+        </div>
 
-        <Reveal delay={150} className="relative">
+        <div className="relative">
           <p className="absolute -top-10 left-2 z-10 -rotate-6 font-hand text-2xl sm:-left-4" aria-hidden>
             warning: may cause confidence ↓
           </p>
@@ -173,11 +163,11 @@ export default function DelusionGenerator() {
               <div className="flex gap-1.5" aria-hidden>
                 <span className="size-3.5 rounded-full border-2 border-ink bg-hot" />
                 <span className="size-3.5 rounded-full border-2 border-ink bg-sun" />
-                <span className="size-3.5 rounded-full border-2 border-ink bg-mint" />
+                <span className="size-3.5 rounded-full border-2 border-ink bg-paper" />
               </div>
               <p className="font-display text-sm tracking-[0.18em] sm:text-base">DELUSION-O-MATIC 3000™</p>
               <span
-                className={cn("size-3.5 rounded-full border-2 border-ink", spinning ? "animate-pulse-dot bg-hot" : "bg-mint")}
+                className={cn("size-3.5 rounded-full border-2 border-ink", spinning ? "animate-pulse-dot bg-hot" : "bg-sun")}
                 aria-hidden
               />
             </div>
@@ -193,7 +183,7 @@ export default function DelusionGenerator() {
                     className={cn(
                       "inline-flex cursor-pointer items-center gap-1.5 rounded-full border-2 border-ink bg-paper px-3 py-1.5 text-sm font-bold transition-colors hover:bg-sun/50",
                       "has-[:checked]:bg-ink has-[:checked]:text-sun",
-                      "has-[:focus-visible]:outline-[3px] has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-volt has-[:focus-visible]:outline-solid",
+                      "has-[:focus-visible]:outline-[3px] has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-ink has-[:focus-visible]:outline-solid",
                     )}
                   >
                     <input
@@ -281,8 +271,8 @@ export default function DelusionGenerator() {
               <span className="ml-auto text-right font-hand text-lg leading-tight sm:text-xl">results not guaranteed 🙃</span>
             </div>
           </div>
-          <Warning className="ml-auto mt-6 flex w-max text-ink">This statement has not been peer reviewed.</Warning>
-        </Reveal>
+          <Warning className="ml-auto mt-6 flex max-w-full text-ink sm:w-max">This statement has not been peer reviewed.</Warning>
+        </div>
       </div>
     </section>
   );

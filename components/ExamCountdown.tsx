@@ -1,9 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import Reveal from "./ui/Reveal";
 import { handleTabKeys } from "./toys/shared";
-import { Eyebrow } from "./ui/Doodles";
 import { countdownState, UNANNOUNCED_HEADLINE } from "@/lib/countdown";
 import { EXAM_YEAR, EXAMS_2027, type ExamConfig } from "@/lib/exam-dates";
 import { cn } from "@/lib/utils";
@@ -57,22 +55,17 @@ export default function ExamCountdown({ exams = EXAMS_2027 }: { exams?: readonly
   const ready = state.kind === "unannounced" || now !== null;
 
   return (
-    <section id="countdown" aria-labelledby="countdown-title" className="relative overflow-hidden bg-ink py-16 text-paper sm:py-24">
-      <div className="mx-auto max-w-5xl px-4 sm:px-6">
-        <Reveal className="text-center">
-          <Eyebrow n="5b" className="text-paper">
-            panic o’clock
-          </Eyebrow>
-          <h2 id="countdown-title" className="section-title mx-auto max-w-4xl">
-            Exam <span className="hl [--hl:var(--hot)]">panic</span> countdown
-          </h2>
-          <p className="mx-auto mt-5 max-w-xl text-lg text-paper/85">
-            {EXAM_YEAR} edition. We only count down to dates the exam boards have officially announced.
-          </p>
-        </Reveal>
+    <section id="countdown" aria-labelledby="countdown-title" className="relative rounded-[2rem] bg-ink px-4 py-8 text-paper sm:p-10">
+      <div className="mx-auto max-w-3xl">
+        <h3 id="countdown-title" className="font-display text-3xl uppercase leading-none sm:text-4xl">
+          Exam <span className="text-sun">panic</span> countdown
+        </h3>
+        <p className="mt-3 text-lg text-paper/85">
+          {EXAM_YEAR} edition. We only count down to dates the exam boards have officially announced.
+        </p>
 
-        <Reveal delay={150} className="mx-auto mt-12 max-w-3xl">
-          <div className="rounded-[2rem] border-[3px] border-paper bg-paper p-4 text-ink shadow-[10px_10px_0_var(--hot)] sm:p-8">
+        <div className="mt-8">
+          <div className="rounded-[2rem] border-[3px] border-paper bg-paper p-4 text-ink sm:p-8">
             <div role="tablist" aria-label="Choose an exam" className="grid grid-cols-3 gap-2 sm:gap-3">
               {exams.map((e, i) => (
                 <button
@@ -156,7 +149,7 @@ export default function ExamCountdown({ exams = EXAMS_2027 }: { exams?: readonly
               </div>
             </div>
           </div>
-        </Reveal>
+        </div>
       </div>
     </section>
   );

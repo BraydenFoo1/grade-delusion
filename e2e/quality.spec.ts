@@ -138,7 +138,7 @@ test.describe("the existing marketing site is untouched", () => {
     page.on("pageerror", (e) => problems.push(e.message));
     await page.goto("/");
     await expect(page.getByRole("heading", { level: 1 })).toContainText("Delusion");
-    await page.locator("#generator").scrollIntoViewIfNeeded();
+    await page.getByRole("tab", { name: /Delusion-O-Matic/ }).click();
     await page.getByRole("button", { name: /Give me a delusion/i }).click();
     await expect(page.getByRole("button", { name: /Give me another delusion/i })).toBeVisible({ timeout: 5000 });
     for (const p of ["/privacy", "/terms", "/blog", "/student-memes"]) expect((await page.goto(p))?.status(), p).toBe(200);

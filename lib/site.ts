@@ -9,7 +9,7 @@ export const site = {
   homeTitle: "Grade Delusion | Student Memes & Delusions",
   description:
     "Grade Delusion is a student meme, humour and interactive entertainment project: student memes, a delusion generator and a very unscientific delusion test.",
-  url: "https://www.gradedelusion.tech",
+  url: "https://gradedelusion.tech",
   handle: "@gradedelusion",
   email: "gradedelusion.sg@gmail.com",
   gradeSolutionName: "Grade Solution Learning Centre",
@@ -46,14 +46,13 @@ export const legal = {
   betaWordingApproved: false,
 } as const;
 
+// Absolute paths, so the same menu works on the home page, content pages and legal pages.
 export const navLinks = [
-  { href: "#top", label: "Home" },
-  { href: "#feed", label: "Memes" },
-  { href: "#generator", label: "Generator" },
-  { href: "#test", label: "The Test" },
-  { href: "#about", label: "About" },
+  { href: "/#top", label: "Home" },
+  { href: "/#feed", label: "Memes" },
+  { href: "/#tools", label: "Tools" },
   { href: "/community", label: "Community" },
-  { href: "#socials", label: "Socials" },
+  { href: "/#what", label: "About" },
 ] as const;
 
 export const slogans = [

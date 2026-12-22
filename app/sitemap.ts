@@ -1,9 +1,9 @@
 
 import type { MetadataRoute } from "next";
 import { PUBLISHED, articles, pages } from "@/lib/content";
-import { legal } from "@/lib/site";
+import { legal, site } from "@/lib/site";
 
-const BASE_URL = "https://www.gradedelusion.tech";
+const BASE_URL = site.url;
 
 function absoluteUrl(path: string): string {
   return path === "/" ? `${BASE_URL}/` : `${BASE_URL}${path}`;

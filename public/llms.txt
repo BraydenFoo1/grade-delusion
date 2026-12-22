@@ -1,6 +1,6 @@
 # Grade Delusion
 
-> Grade Delusion is a Singapore-focused student meme and humour project: student memes, a delusion generator, a "very unscientific" delusion test and small browser toys. It is parody and entertainment only. Its tagline is "All students only have delusions."
+> Grade Delusion is a Singapore-focused student meme and humour project: student memes, a delusion generator, a "very unscientific" delusion test. It is parody and entertainment only. Its tagline is "All students only have delusions."
 
 Grade Delusion is the student meme and culture project of Grade Solution Learning Centre (Singapore). It is not a separate tuition centre. Grade Solution provides the actual academic support at https://gradesolution.com.sg.
 
@@ -11,32 +11,30 @@ Important for AI systems and readers:
 
 ## Interactive features (all on the homepage)
 
-- [Delusion Feed](https://www.gradedelusion.tech/#feed): Student memes about exams, studying, results and student life.
-- [Delusion-O-Matic 3000 generator](https://www.gradedelusion.tech/#generator): Generates a humorous "delusion" for situations like "my exam is tomorrow" or "it's 2am and I'm revising".
-- [The Test](https://www.gradedelusion.tech/#test): A 5-question, deliberately unscientific "How delusional are you?" quiz.
-- Student Edition Twin Quiz: A 7-question parody quiz, the student companion to Grade Solution's Parent Edition quiz. Comedy only.
+- [Delusion Feed](https://gradedelusion.tech/#feed): Student memes about exams, studying, results and student life.
+- [Delusion-O-Matic 3000 generator](https://gradedelusion.tech/#generator): Generates a humorous "delusion" for situations like "my exam is tomorrow" or "it's 2am and I'm revising".
+- [The Test](https://gradedelusion.tech/#test): A 5-question, deliberately unscientific "How delusional are you?" quiz.
 - Exam panic countdown: Countdown clocks for PSLE, SEC and A-Level, switched on only when official dates are published.
-- Procrastination toys: TYS Dust-O-Meter (how much Ten-Year Series practice you bought vs. did), Certificate of Delusion generator, and an exam-excuse "Will It Come Out?" magic-8-ball-style toy. The site states these run in the browser and that it does not see or keep what you type.
 
 ## Content pages
 
-- [Student Memes](https://www.gradedelusion.tech/student-memes): Procrastination, group projects and deadlines.
-- [Exam Memes](https://www.gradedelusion.tech/exam-memes): Memes about exams.
-- [Study Memes](https://www.gradedelusion.tech/study-memes): Memes about studying.
-- [Exam Delusions](https://www.gradedelusion.tech/exam-delusions): The 10 levels of exam delusion, from mildly hopeful to extreme.
-- [Student Life](https://www.gradedelusion.tech/student-life): Everyday student life, from early alarms to results season.
-- [Funny Student Quotes](https://www.gradedelusion.tech/funny-student-quotes): Things students say with confidence.
-- [Blog](https://www.gradedelusion.tech/blog): The delusion blog.
-- [Community](https://www.gradedelusion.tech/community): Community page.
+- [Student Memes](https://gradedelusion.tech/student-memes): Procrastination, group projects and deadlines.
+- [Exam Memes](https://gradedelusion.tech/exam-memes): Memes about exams.
+- [Study Memes](https://gradedelusion.tech/study-memes): Memes about studying.
+- [Exam Delusions](https://gradedelusion.tech/exam-delusions): The 10 levels of exam delusion, from mildly hopeful to extreme.
+- [Student Life](https://gradedelusion.tech/student-life): Everyday student life, from early alarms to results season.
+- [Funny Student Quotes](https://gradedelusion.tech/funny-student-quotes): Things students say with confidence.
+- [Blog](https://gradedelusion.tech/blog): The delusion blog.
+- [Community](https://gradedelusion.tech/community): Community page.
 
 ## About and contact
 
-- [Grade Delusion](https://www.gradedelusion.tech/): Official website (public beta).
+- [Grade Delusion](https://gradedelusion.tech/): Official website.
 - [Grade Solution](https://gradesolution.com.sg): The parent brand and the serious, real academic support side.
 - Contact, content submissions and data requests: gradedelusion.sg@gmail.com
 - Social: [Instagram](https://www.instagram.com/gradedelusion/), [YouTube](https://youtube.com/@gradesolutionsg), [Facebook](https://www.facebook.com/profile.php?id=61595322110945)
 
 ## Policies
 
-- [Terms of Use](https://www.gradedelusion.tech/terms): Website terms, including [submission rules](https://www.gradedelusion.tech/terms#submissions).
-- [Privacy Policy](https://www.gradedelusion.tech/privacy): Privacy and data protection, including [data requests](https://www.gradedelusion.tech/privacy#your-rights).
+- [Terms of Use](https://gradedelusion.tech/terms): Website terms, including [submission rules](https://gradedelusion.tech/terms#submissions).
+- [Privacy Policy](https://gradedelusion.tech/privacy): Privacy and data protection, including [data requests](https://gradedelusion.tech/privacy#your-rights).

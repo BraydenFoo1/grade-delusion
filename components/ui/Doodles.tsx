@@ -151,14 +151,3 @@ export function BurstLayer({ parts, className }: { parts: Particle[]; className?
     </span>
   );
 }
-
-export function Eyebrow({ n, children, className }: { n: string; children: ReactNode; className?: string }) {
-  return (
-    <p className={cn("mb-4 inline-flex items-center gap-3 font-hand text-2xl sm:text-3xl", className)}>
-      <span className="grid size-9 place-items-center rounded-full border-2 border-current font-sans text-xs font-bold">
-        {n}
-      </span>
-      {children}
-    </p>
-  );
-}

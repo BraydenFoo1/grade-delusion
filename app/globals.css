@@ -555,30 +555,3 @@ html:has([data-gd-topbar]) body {
     left: 14px;
   }
 }
-
-/* ------------------------------------------------------------------
-   Slanted section joins (home page). Each band slices into the one above at a slight angle, alternating
-   direction, so the page reads as overlapping sheets rather than nine stacked stripes. Unlayered on purpose:
-   it must win over the sections' Tailwind padding utilities for the top edge. The cut eats into the previous
-   band's bottom padding, which is always taller than the cut.
-------------------------------------------------------------------- */
-.cut-l,
-.cut-r {
-  --cut: clamp(1.25rem, 3.4vw, 3.5rem);
-  --pad: 4rem;
-  position: relative;
-  margin-top: calc(var(--cut) * -1);
-  padding-top: calc(var(--pad) + var(--cut));
-}
-@media (min-width: 640px) {
-  .cut-l,
-  .cut-r {
-    --pad: 6rem;
-  }
-}
-.cut-l {
-  clip-path: polygon(0 var(--cut), 100% 0, 100% 100%, 0 100%);
-}
-.cut-r {
-  clip-path: polygon(0 0, 100% var(--cut), 100% 100%, 0 100%);
-}

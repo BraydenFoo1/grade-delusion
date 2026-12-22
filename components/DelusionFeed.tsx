@@ -4,7 +4,7 @@ import { useState, type ReactNode } from "react";
 import Reveal from "./ui/Reveal";
 import { MiniStamp, Note } from "./eggs/Decor";
 import { FoundOnMount } from "./eggs/Interactive";
-import { BurstLayer, Eyebrow, MarkerCircle } from "./ui/Doodles";
+import { BurstLayer, MarkerCircle } from "./ui/Doodles";
 import { useBurst, useClipboard } from "@/lib/hooks";
 import { cn } from "@/lib/utils";
 import { site } from "@/lib/site";
@@ -32,7 +32,7 @@ const memes: Meme[] = [
     id: "skipped-page",
     tag: "exams",
     avatar: "📄",
-    avatarBg: "bg-volt",
+    avatarBg: "bg-paper",
     share: "When you studied for 6 hours and the exam asks about the ONE page you skipped.",
     caption: (
       <p>
@@ -40,7 +40,7 @@ const memes: Meme[] = [
       </p>
     ),
     visual: (
-      <div className="relative bg-volt px-5 pb-14 pt-7 sm:px-8">
+      <div className="relative bg-ink px-5 pb-4 pt-7 sm:px-8 sm:pb-14">
         <div className="relative mx-auto max-w-sm -rotate-2 border-[3px] border-ink bg-paper p-5 shadow-[6px_6px_0_var(--ink)]">
           <p className="font-display text-sm tracking-[0.2em]">FINAL EXAM — PAPER 1</p>
           <div className="mt-3 space-y-2" aria-hidden>
@@ -56,7 +56,7 @@ const memes: Meme[] = [
             . <span className="text-ink/70">(100 marks)</span>
           </p>
         </div>
-        <p className="absolute bottom-3 right-5 rotate-[-4deg] font-hand text-2xl text-paper sm:right-10">
+        <p className="mt-4 rotate-[-4deg] text-right font-hand text-2xl text-paper sm:absolute sm:bottom-3 sm:right-10 sm:mt-0">
           ↑ the ONE page I skipped 💀
         </p>
       </div>
@@ -100,12 +100,12 @@ const memes: Meme[] = [
     id: "who-is-this-for",
     tag: "exams",
     avatar: "😎",
-    avatarBg: "bg-mint",
+    avatarBg: "bg-paper",
     share: "Me before the exam: 'I got this.' Me after Question 1: 'Who is this paper for?'",
     caption: <p>Me before the exam vs. me after Question 1:</p>,
     visual: (
       <div className="grid grid-cols-2 divide-x-[3px] divide-ink">
-        <div className="bg-mint p-4 sm:p-6">
+        <div className="bg-sun p-4 sm:p-6">
           <p className="text-[0.65rem] font-bold uppercase tracking-[0.2em] sm:text-xs">Before the exam</p>
           <p className="mt-3 text-5xl sm:text-6xl" aria-hidden>
             😎
@@ -160,7 +160,7 @@ const memes: Meme[] = [
     id: "3am-brain",
     tag: "studying",
     avatar: "🌙",
-    avatarBg: "bg-volt",
+    avatarBg: "bg-paper",
     share: "My brain at 3am vs. my brain during the exam.",
     caption: <p>My brain at 3am vs. my brain during the exam:</p>,
     visual: (
@@ -180,7 +180,7 @@ const memes: Meme[] = [
     id: "group-project",
     tag: "life",
     avatar: "👥",
-    avatarBg: "bg-mint",
+    avatarBg: "bg-paper",
     share: "Group project: 4 members. 1 doing the work. 3 providing 'emotional support'.",
     caption: (
       <p>
@@ -188,7 +188,7 @@ const memes: Meme[] = [
       </p>
     ),
     visual: (
-      <div className="grid grid-cols-4 gap-2 bg-volt p-4 text-center sm:gap-3 sm:p-6">
+      <div className="grid grid-cols-4 gap-2 bg-ink p-4 text-center sm:gap-3 sm:p-6">
         {[
           ["🧑‍💻", "doing literally everything", "bg-sun"],
           ["🫡", "moral support", "bg-paper"],
@@ -260,18 +260,18 @@ function MemeCard({ meme, tilt }: { meme: Meme; tilt: string }) {
         tilt,
       )}
     >
-      <header className="flex items-center gap-3 p-5">
+      <header className="flex flex-wrap items-center gap-3 p-5">
         <span
           className={cn("grid size-11 shrink-0 place-items-center rounded-full border-2 border-ink text-xl", meme.avatarBg)}
           aria-hidden
         >
           {meme.avatar}
         </span>
-        <div className="min-w-0 flex-1 leading-tight">
+        <div className="min-w-32 flex-1 leading-tight">
           <p className="font-bold">Grade Delusion</p>
           <p className="text-sm text-ink/70">{site.handle}</p>
         </div>
-        <span className="rounded-full bg-ink px-2.5 py-1 text-[0.7rem] font-bold uppercase tracking-wider text-paper">
+        <span className="ml-auto rounded-full bg-ink px-2.5 py-1 text-[0.7rem] font-bold uppercase tracking-wider text-paper">
           #{meme.tag}
         </span>
       </header>
@@ -306,14 +306,13 @@ export default function DelusionFeed() {
   const [filter, setFilter] = useState<"all" | Tag>("all");
   const [expanded, setExpanded] = useState(false);
   const filtered = memes.filter((m) => filter === "all" || m.tag === filter);
-  const visible = filter === "all" && !expanded ? filtered.slice(0, 4) : filtered;
+  const visible = filter === "all" && !expanded ? filtered.slice(0, 2) : filtered;
 
   return (
     <section id="feed" aria-labelledby="feed-title" className="dots relative bg-paper py-16 sm:py-24">
       <div className="mx-auto max-w-7xl px-4 sm:px-6">
         <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
           <Reveal>
-            <Eyebrow n="03">certified relatable</Eyebrow>
             <h2 id="feed-title" className="section-title">
               The <span className="brush">Delusion</span> Feed
             </h2>

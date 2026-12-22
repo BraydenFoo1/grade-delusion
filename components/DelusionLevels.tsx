@@ -2,9 +2,7 @@
 
 import { useRef, useState, type KeyboardEvent } from "react";
 import Reveal from "./ui/Reveal";
-import { Warning } from "./eggs/Decor";
 import { FlipNote } from "./eggs/Interactive";
-import { Eyebrow, Floating, Star } from "./ui/Doodles";
 import { cn } from "@/lib/utils";
 
 const levels = [
@@ -13,8 +11,8 @@ const levels = [
     name: "Optimistic",
     quote: "I read the chapter.",
     symptom: "Highlighted 80% of the page. Yellow is now a personality trait.",
-    badge: "bg-mint",
-    fill: "bg-mint",
+    badge: "bg-paper",
+    fill: "bg-ink",
     emoji: "🙂",
   },
   {
@@ -22,8 +20,8 @@ const levels = [
     name: "Confident",
     quote: "I understand the chapter.",
     symptom: "Nods aggressively in class. Retains absolutely nothing.",
-    badge: "bg-volt text-paper",
-    fill: "bg-volt",
+    badge: "bg-paper",
+    fill: "bg-ink",
     emoji: "😎",
   },
   {
@@ -74,27 +72,14 @@ export default function DelusionLevels() {
   };
 
   return (
-    <section id="levels" aria-labelledby="levels-title" className="cut-l relative overflow-hidden bg-ink py-16 text-paper sm:py-24">
-      <Floating className="right-[5%] top-16 hidden md:block" dur={6}>
-        <Star className="size-12 text-sun" />
-      </Floating>
-      <Floating className="bottom-20 left-[3%] hidden text-4xl lg:block" dur={7}>
-        😭
-      </Floating>
-      <Warning className="absolute right-[5%] top-32 hidden text-sun md:inline-flex">Delusion level: critical</Warning>
-
-      <div className="mx-auto max-w-7xl px-4 sm:px-6">
-        <Reveal>
-          <Eyebrow n="02" className="text-sun">
-            self-diagnosis
-          </Eyebrow>
-          <h2 id="levels-title" className="section-title max-w-4xl">
-            What level of <span className="hl [--hl:var(--hot)]">delusional</span> are you?
-          </h2>
-          <p className="mt-5 max-w-xl text-lg text-paper/75">
-            Pick your level. Be honest. <span className="font-hand text-2xl text-sun">(you won&apos;t be.)</span>
-          </p>
-        </Reveal>
+    <section id="levels" aria-labelledby="levels-title" className="relative overflow-hidden rounded-[2rem] bg-ink px-4 py-8 text-paper sm:p-10">
+      <div>
+        <h3 id="levels-title" className="font-display text-3xl uppercase leading-none sm:text-4xl">
+          What level of <span className="text-sun">delusional</span> are you?
+        </h3>
+        <p className="mt-3 text-lg text-paper/75">
+          Pick your level. Be honest. <span className="font-hand text-2xl text-sun">(you won&apos;t be.)</span>
+        </p>
 
         <div className="mt-12 grid gap-8 lg:grid-cols-12 lg:gap-12">
           {/* Level picker — swipeable chips on mobile, stacked list on desktop */}
@@ -181,7 +166,7 @@ export default function DelusionLevels() {
                 </div>
                 <div>
                   <p className="text-xs font-bold uppercase tracking-[0.25em] text-ink/60">Official diagnosis</p>
-                  <h3 className="font-display text-[clamp(2.4rem,6vw,4rem)] uppercase leading-[0.9]">{level.name}</h3>
+                  <h4 className="font-display text-[clamp(2.4rem,6vw,4rem)] uppercase leading-[0.9]">{level.name}</h4>
                 </div>
               </div>
 

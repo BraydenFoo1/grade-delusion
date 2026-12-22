@@ -8,7 +8,7 @@ const links = [
   { href: "/#feed", label: "Memes" },
   { href: "/#generator", label: "Delusion Generator" },
   { href: "/community", label: "Community" },
-  { href: "/#about", label: "About" },
+  { href: "/#what", label: "About" },
   { href: "/#socials", label: "Socials" },
   { href: `mailto:${site.email}`, label: "Contact" },
 ];
@@ -38,7 +38,7 @@ export default function Footer() {
                 href={site.gradeSolutionUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="font-bold text-paper underline decoration-mint decoration-2 underline-offset-4 hover:text-mint"
+                className="font-bold text-paper underline decoration-sun decoration-2 underline-offset-4 hover:text-sun"
               >
                 Grade Solution
               </a>
@@ -114,7 +114,7 @@ export default function Footer() {
     {"© "}{new Date().getFullYear()}{" Grade Delusion. Your grades may vary. Your delusion won't."}
   </p>
   <p>
-    All part of this website have been manually coded by Grade Delusion and Websi...
+    All parts of this website have been manually coded by Grade Delusion and Website Builder.
   </p>
   <p>All results on this site are jokes. Your actual results are not. 💀</p>
 </div>

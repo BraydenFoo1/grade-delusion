@@ -2,9 +2,9 @@
 
 import { useState } from "react";
 import Reveal from "./ui/Reveal";
-import { MiniStamp, Note, Warning } from "./eggs/Decor";
+import { Note } from "./eggs/Decor";
 import { EggReveal } from "./eggs/Interactive";
-import { Arrow, Eyebrow, Sparkle } from "./ui/Doodles";
+import { Sparkle } from "./ui/Doodles";
 import { site } from "@/lib/site";
 import { cn } from "@/lib/utils";
 
@@ -24,8 +24,8 @@ const cards = [
     quote: "I'll study tonight.",
     status: "Status: planning",
     reality: "Tonight became tomorrow. Tomorrow became the exam. The exam is now.",
-    face: "bg-mint",
-    tilt: "md:rotate-1 md:translate-y-6",
+    face: "bg-paper",
+    tilt: "md:rotate-1",
   },
   {
     emoji: "💀",
@@ -48,7 +48,7 @@ function FlipCard({ card }: { card: (typeof cards)[number] }) {
       aria-label={`${card.label}: “${card.quote}” — ${flipped ? card.reality : "tap for a reality check"}`}
       data-flipped={flipped}
       className={cn(
-        "flip group block h-[21rem] w-full text-left transition-transform duration-300 hover:rotate-0 hover:scale-[1.02] sm:h-[22rem]",
+        "flip group block h-[18rem] w-full text-left transition-transform duration-300 hover:rotate-0 hover:scale-[1.02] sm:h-[19rem]",
         card.tilt,
       )}
     >
@@ -93,7 +93,7 @@ function FlipCard({ card }: { card: (typeof cards)[number] }) {
 
 export default function WhatIs() {
   return (
-    <section id="what" aria-labelledby="what-title" className="relative overflow-hidden bg-paper py-16 sm:py-24">
+    <section id="what" aria-labelledby="what-title" className="relative overflow-hidden bg-paper py-14 sm:py-20">
       <span className="absolute right-[6%] top-20 z-10">
         <EggReveal id="sparkle" label="Shiny decoration" message="Congratulations. You clicked a decoration instead of studying.">
           <Sparkle className="size-12 text-sun" />
@@ -101,7 +101,6 @@ export default function WhatIs() {
       </span>
       <div className="mx-auto max-w-7xl px-4 sm:px-6">
         <Reveal className="relative">
-          <Eyebrow n="01">the lore</Eyebrow>
           <Note className="absolute right-24 top-2 hidden rotate-3 text-2xl text-hot lg:block">
             (this will probably be tested)
           </Note>
@@ -128,17 +127,13 @@ export default function WhatIs() {
                 <b>questionable logic</b> that comes with being a student.
               </p>
               <p className="mt-4 font-hand text-2xl">— the management (also delusional)</p>
-              <MiniStamp className="absolute -bottom-3 -right-2 -rotate-6 bg-paper">Source: me</MiniStamp>
             </div>
           </Reveal>
         </div>
 
-        <Reveal className="mt-16 flex items-end gap-2 sm:mt-20">
-          <p className="-rotate-2 font-hand text-2xl sm:text-3xl">tap a card. face reality.</p>
-          <Arrow className="h-12 w-20 rotate-[35deg]" />
-        </Reveal>
+        <p className="mt-12 -rotate-1 font-hand text-2xl">tap a card. face reality.</p>
 
-        <ul className="mt-6 grid gap-8 md:grid-cols-3 md:gap-6 md:pb-10 lg:gap-10 md:[&>li:nth-child(2)]:translate-y-10 md:[&>li:nth-child(3)]:translate-y-4">
+        <ul className="mt-6 grid gap-8 md:grid-cols-3 md:gap-6 lg:gap-10">
           {cards.map((c, i) => (
             <li key={c.label}>
               <Reveal delay={i * 120}>
@@ -147,7 +142,6 @@ export default function WhatIs() {
             </li>
           ))}
         </ul>
-        <Warning className="ml-auto mt-12 flex w-max text-ink">Confidence ≠ marks</Warning>
       </div>
     </section>
   );

@@ -54,14 +54,14 @@ export default function Navbar() {
           scrolled || open ? "shadow-[5px_5px_0_var(--ink)]" : "shadow-none",
         )}
       >
-        <Logo onClick={close} />
+        <Logo href="/#top" onClick={close} />
 
         <ul className="hidden items-center gap-1 lg:flex">
           {navLinks.map((l) => (
             <li key={l.href}>
               <a
                 href={l.href}
-                className="rounded-full px-3 py-1.5 text-sm font-bold uppercase tracking-wide transition-colors hover:bg-sun"
+                className="whitespace-nowrap rounded-full px-3 py-1.5 text-sm font-bold uppercase tracking-wide transition-colors hover:bg-sun"
               >
                 {l.label}
               </a>
@@ -70,7 +70,7 @@ export default function Navbar() {
         </ul>
 
         <div className="flex items-center gap-2">
-          <a href="#test" className="brutal-btn hidden bg-hot px-4 py-2 text-sm sm:inline-flex">
+          <a href="/#test" className="brutal-btn hidden whitespace-nowrap bg-hot px-4 py-2 text-sm sm:inline-flex">
             Am I delusional?
           </a>
           <MotionToggle />
@@ -134,6 +134,9 @@ export default function Navbar() {
             </li>
           ))}
         </ul>
+        <a href="/#test" onClick={close} tabIndex={open ? 0 : -1} className="brutal-btn mt-6 shrink-0 justify-center bg-hot sm:hidden">
+          Am I delusional?
+        </a>
         <div className="mb-8 mt-4">
           <p className="text-xs font-bold uppercase tracking-[0.2em]">Explore</p>
           <ul className="mt-2 flex flex-wrap gap-2">

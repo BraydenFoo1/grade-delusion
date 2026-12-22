@@ -1,10 +1,9 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import Reveal from "./ui/Reveal";
 import { Note } from "./eggs/Decor";
 import { RevealSticker } from "./eggs/Interactive";
-import { BurstLayer, Eyebrow, Floating, Sparkle } from "./ui/Doodles";
+import { BurstLayer } from "./ui/Doodles";
 import { useBurst, useClipboard, useCountUp } from "@/lib/hooks";
 import { cn } from "@/lib/utils";
 
@@ -123,30 +122,18 @@ export default function DelusionTest() {
   const C = 2 * Math.PI * R;
 
   return (
-    <section id="test" aria-labelledby="test-title" className="cut-l relative overflow-hidden bg-volt py-16 text-paper sm:py-24">
-      <Floating className="left-[6%] top-24 hidden md:block" dur={6}>
-        <Sparkle className="size-12 text-sun" />
-      </Floating>
-      <Floating className="bottom-24 right-[6%] hidden text-5xl md:block" dur={5} delay={1}>
-        📚
-      </Floating>
+    <section id="test" aria-labelledby="test-title" className="relative">
+      <div className="max-w-3xl">
+        <h3 id="test-title" className="font-display text-3xl uppercase leading-none sm:text-4xl">
+          How <span className="hl">delusional</span> are you?
+        </h3>
+        <p className="mt-3 text-lg">
+          5 questions. 100% scientific*. <span className="font-hand text-2xl">*0% scientific.</span>
+        </p>
 
-      <div className="mx-auto max-w-7xl px-4 sm:px-6">
-        <Reveal className="text-center">
-          <Eyebrow n="05" className="text-paper">
-            the official test
-          </Eyebrow>
-          <h2 id="test-title" className="section-title mx-auto max-w-4xl">
-            How <span className="hl [--hl:var(--hot)]">delusional</span> are you?
-          </h2>
-          <p className="mx-auto mt-5 max-w-xl text-lg text-paper/85">
-            5 questions. 100% scientific*. <span className="font-hand text-2xl text-sun">*0% scientific.</span>
-          </p>
-        </Reveal>
-
-        <Reveal delay={150} className="mx-auto mt-12 max-w-3xl">
+        <div className="mt-12">
           <div className="relative rounded-[2rem] border-[3px] border-ink bg-paper p-5 text-ink shadow-[10px_10px_0_var(--ink)] sm:p-10">
-            <Note className="absolute -top-9 left-5 -rotate-3 text-xl text-paper sm:text-2xl">
+            <Note className="absolute -top-9 left-5 -rotate-3 text-xl text-ink sm:text-2xl">
               the answer is definitely C.
             </Note>
             <RevealSticker
@@ -274,7 +261,7 @@ export default function DelusionTest() {
               </div>
             )}
           </div>
-        </Reveal>
+        </div>
       </div>
     </section>
   );

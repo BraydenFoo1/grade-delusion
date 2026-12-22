@@ -1,37 +1,23 @@
 import Reveal from "./ui/Reveal";
-import { MiniStamp, Note } from "./eggs/Decor";
+import { Note } from "./eggs/Decor";
 import { BrandIcon, type Brand } from "./ui/BrandIcons";
-import { Eyebrow, Floating, Splash, Star } from "./ui/Doodles";
 import { legal, site } from "@/lib/site";
 import { cn } from "@/lib/utils";
 
 const channels: { name: Brand; href: string; note: string; style: string; tilt: string }[] = [
-  { name: "Instagram", href: site.socials.instagram, note: "memes & exam chaos", style: "bg-hot", tilt: "-rotate-2" },
-  { name: "YouTube", href: site.socials.youtube, note: "longer delusions", style: "bg-volt text-paper", tilt: "rotate-1" },
-  { name: "Facebook", href: site.socials.facebook, note: "for your parents to find", style: "bg-mint", tilt: "rotate-2" },
+  { name: "Instagram", href: site.socials.instagram, note: "memes & exam chaos", style: "bg-paper", tilt: "-rotate-2" },
+  { name: "YouTube", href: site.socials.youtube, note: "longer delusions", style: "bg-paper", tilt: "rotate-1" },
+  { name: "Facebook", href: site.socials.facebook, note: "for your parents to find", style: "bg-paper", tilt: "rotate-2" },
 ];
 
 export default function JoinSocials() {
   return (
-    <section id="socials" aria-labelledby="socials-title" className="cut-r dots relative overflow-hidden bg-sun py-16 sm:py-28">
-      <Splash className="pointer-events-none absolute -right-24 -top-16 w-80 text-hot sm:w-[28rem]" />
-      <Splash className="pointer-events-none absolute -bottom-40 -left-28 w-64 -rotate-90 text-volt sm:-bottom-24 sm:-left-20 sm:w-72" />
-      <Floating className="left-[8%] top-24 hidden sm:block" dur={6}>
-        <Star className="size-12 text-paper" />
-      </Floating>
-      <Floating className="bottom-28 right-[10%] hidden text-5xl md:block" dur={5.5} delay={0.8}>
-        😂
-      </Floating>
-
+    <section id="socials" aria-labelledby="socials-title" className="dots relative overflow-hidden bg-sun py-16 sm:py-20">
       <div className="relative mx-auto max-w-6xl px-4 text-center sm:px-6">
         <Reveal className="relative">
-          <Eyebrow n="08">the group chat</Eyebrow>
-          <MiniStamp className="absolute right-[6%] top-28 hidden rotate-12 bg-paper md:inline-block">
-            Trust the process
-          </MiniStamp>
           <h2
             id="socials-title"
-            className="font-display text-[clamp(3.6rem,15vw,11rem)] uppercase leading-[0.84] tracking-tight"
+            className="font-display text-[clamp(3rem,10vw,6rem)] uppercase leading-[0.84] tracking-tight"
           >
             Join the
             <br />
@@ -43,9 +29,9 @@ export default function JoinSocials() {
           </p>
         </Reveal>
 
-        <ul className="mx-auto mt-14 grid max-w-4xl grid-cols-2 gap-4 sm:grid-cols-3 sm:gap-6">
+        <ul className="mx-auto mt-10 grid max-w-4xl gap-4 sm:grid-cols-3 sm:gap-6">
           {channels.map((c, i) => (
-            <li key={c.name} className={cn(i === channels.length - 1 && "col-span-2 sm:col-span-1")}>
+            <li key={c.name}>
               <Reveal delay={i * 90}>
                 <a
                   href={c.href}
@@ -53,10 +39,9 @@ export default function JoinSocials() {
                   rel="noopener noreferrer"
                   aria-label={`Grade Delusion on ${c.name} (opens in a new tab)`}
                   className={cn(
-                    "group flex flex-col justify-between rounded-3xl border-[3px] border-ink p-4 text-left shadow-[6px_6px_0_var(--ink)] transition-all duration-200 hover:-translate-y-1.5 hover:rotate-0 hover:shadow-[10px_10px_0_var(--ink)] active:translate-y-1 active:shadow-none sm:aspect-[4/5] sm:p-6",
+                    "group flex flex-col justify-between rounded-3xl border-[3px] border-ink p-4 text-left shadow-[6px_6px_0_var(--ink)] transition-all duration-200 hover:-translate-y-1.5 hover:rotate-0 hover:shadow-[10px_10px_0_var(--ink)] active:translate-y-1 active:shadow-none min-h-36 gap-4 sm:p-5",
                     c.style,
                     c.tilt,
-                    i === channels.length - 1 ? "aspect-[2/1]" : "aspect-square",
                   )}
                 >
                   <span className="flex items-start justify-between">
