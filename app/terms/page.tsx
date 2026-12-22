@@ -118,8 +118,9 @@ export default function TermsPage() {
           <strong>It&apos;s appropriate.</strong> Nothing hateful, sexual, violent, illegal or defamatory.
         </li>
         <li>
-          <strong>Takedown any time.</strong> You can delete your own post in the app, or ask us at {contact} and
-          we&apos;ll remove it from our website and accounts within 30 days. See the{" "}
+          <strong>Takedown any time.</strong> You can delete your own post at any time, except while a report about it is
+          open or after moderators have removed it. You can also ask us at {contact} and we&apos;ll remove it from our
+          website and accounts within 30 days. See the{" "}
           <a href={`${legal.privacy}#your-rights`}>data request steps</a>.
         </li>
       </ul>
@@ -176,8 +177,9 @@ export default function TermsPage() {
         look.
       </p>
       <p>
-        <strong>Leaving.</strong> You can delete your own posts and comments, or your whole account, in the app
-        whenever you like. Posts that weren&apos;t approved are deleted about 30 days after the decision. See the{" "}
+        <strong>Leaving.</strong> You can delete your own post at any time, except while a report about it is open or
+        after moderators have removed it. The same applies to your comments. You can delete your whole account in the
+        app whenever you like. Posts that weren&apos;t approved are deleted about 30 days after the decision. See the{" "}
         <a href={legal.privacy}>Privacy Policy</a> for what we keep.
       </p>
 

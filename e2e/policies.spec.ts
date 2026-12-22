@@ -90,3 +90,23 @@ test("Terms: spelling is fixed and every font, including Literata, is credited w
   await expect(credit).toContainText("The Literata Project Authors");
   expect((await request.get((await credit.getByRole("link").getAttribute("href"))!)).status()).toBe(200);
 });
+
+// Matches what the app enforces in deleteOwnPost and deleteOwnComment.
+const DELETE_RULE = "You can delete your own post at any time, except while a report about it is open or after moderators have removed it.";
+
+test("Terms section 4 states when you can delete your own post", async ({ page }) => {
+  await page.goto("/terms");
+  const takedown = page.locator("h2#submissions ~ ul").first().getByRole("listitem").filter({ hasText: "Takedown any time." });
+  await expect(takedown).toContainText(DELETE_RULE);
+  await expect(takedown).toContainText("remove it from our website and accounts within 30 days");
+  await expect(takedown).not.toContainText("delete your own post in the app");
+});
+
+test("Terms section 5 states the same rule, and applies it to comments", async ({ page }) => {
+  await page.goto("/terms");
+  const leaving = page.getByRole("article").getByRole("paragraph").filter({ hasText: "Leaving." });
+  await expect(leaving).toContainText(DELETE_RULE);
+  await expect(leaving).toContainText("The same applies to your comments.");
+  await expect(leaving).toContainText("You can delete your whole account in the app whenever you like.");
+  await expect(leaving).not.toContainText("posts and comments, or your whole account");
+});
