@@ -93,7 +93,8 @@ export function PlatformFooter() {
         </p>
         <ul className="flex flex-wrap gap-x-5 gap-y-2 font-semibold">
           <li>
-            <Link href="/" className="pf-link">
+            {/* No preload: the home page's scripts would otherwise be fetched on sign-in and every platform page. */}
+            <Link href="/" prefetch={false} className="pf-link">
               Home
             </Link>
           </li>

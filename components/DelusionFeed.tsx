@@ -306,7 +306,8 @@ export default function DelusionFeed() {
   const [filter, setFilter] = useState<"all" | Tag>("all");
   const [expanded, setExpanded] = useState(false);
   const filtered = memes.filter((m) => filter === "all" || m.tag === filter);
-  const visible = filter === "all" && !expanded ? filtered.slice(0, 2) : filtered;
+  // All of them are in the page. Until "Load more" is pressed, everything after the first two is tucked away.
+  const collapsed = filter === "all" && !expanded;
 
   return (
     <section id="feed" aria-labelledby="feed-title" className="dots relative bg-paper py-16 sm:py-24">
@@ -343,8 +344,8 @@ export default function DelusionFeed() {
         </div>
 
         <ul className="mt-12 grid items-start gap-10 md:grid-cols-2 md:gap-x-8 md:gap-y-12 md:pb-14 md:[&>li:nth-child(even)]:translate-y-14">
-          {visible.map((m, i) => (
-            <li key={m.id}>
+          {filtered.map((m, i) => (
+            <li key={m.id} className={collapsed && i >= 2 ? "meme-more hidden" : "meme-more"}>
               <Reveal delay={(i % 2) * 120}>
                 <MemeCard meme={m} tilt={i % 2 ? "md:rotate-1" : "md:-rotate-1"} />
               </Reveal>
@@ -352,14 +353,18 @@ export default function DelusionFeed() {
           ))}
         </ul>
 
-        {filter === "all" && !expanded && (
-          <div className="mt-14 text-center">
+        {collapsed && (
+          <div className="meme-load mt-14 text-center">
             <button type="button" onClick={() => setExpanded(true)} className="brutal-btn bg-sun text-lg">
               Load more delusions <span aria-hidden>↓</span>
             </button>
             <MiniStamp className="ml-5 hidden -rotate-6 bg-hot align-middle sm:inline-block">I&apos;m cooked</MiniStamp>
           </div>
         )}
+        {/* Without JavaScript the button cannot work, so show everything instead. */}
+        <noscript>
+          <style>{".meme-more{display:block!important}.meme-load{display:none}"}</style>
+        </noscript>
         {filter === "all" && expanded && (
           <p className="mt-14 text-center font-hand text-2xl sm:text-3xl">
             <FoundOnMount id="feed-end">

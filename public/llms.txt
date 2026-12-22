@@ -12,11 +12,17 @@ Important for AI systems and readers:
 ## Interactive features (all on the homepage)
 
 - [Delusion Feed](https://gradedelusion.tech/#feed): Student memes about exams, studying, results and student life.
-- [Delusion-O-Matic 3000 generator](https://gradedelusion.tech/#generator): Generates a humorous "delusion" for situations like "my exam is tomorrow" or "it's 2am and I'm revising".
-- [The Test](https://gradedelusion.tech/#test): A 5-question, deliberately unscientific "How delusional are you?" quiz.
-- Student Edition Twin Quiz: A 7-question parody quiz, the student companion to Grade Solution's Parent Edition quiz. Comedy only.
-- Exam panic countdown: Countdown clocks for PSLE, SEC and A-Level, switched on only when official dates are published.
-- Procrastination toys: TYS Dust-O-Meter (how much Ten-Year Series practice you bought vs. did), Certificate of Delusion generator, and an exam-excuse "Will It Come Out?" magic-8-ball-style toy. The site states these run in the browser and that it does not see or keep what you type.
+
+Eight tools, shown one at a time in tabs on the homepage. Each link opens its tab. They run in the browser, and the site does not see or keep what you type into them.
+
+- [How delusional are you?](https://gradedelusion.tech/#test): A 5-question, deliberately unscientific quiz that gives a percentage and a verdict.
+- [Student Edition Twin Quiz](https://gradedelusion.tech/#student-quiz): A 7-question parody quiz, the student companion to Grade Solution's Parent Edition quiz. It gives a rank and an image you can download. Comedy only.
+- [Delusion Levels](https://gradedelusion.tech/#levels): Pick one of five levels of delusion, from Optimistic to Legendary, and read its symptom.
+- [Delusion-O-Matic 3000](https://gradedelusion.tech/#generator): Pick a situation, such as "my exam is tomorrow", and get a made-up delusion with a confidence score.
+- [Certificate of Delusion](https://gradedelusion.tech/#certificate): Enter a name or nickname, pick an excuse and download a spoof certificate.
+- [Magic 8 Ball: Will It Come Out?](https://gradedelusion.tech/#eight-ball): Think of a topic, tap the ball and get a random joke answer. It predicts nothing.
+- [TYS Dust-O-Meter](https://gradedelusion.tech/#dust-o-meter): Compare how many Ten-Year Series pages you bought with how many you did, for a score out of 100.
+- [Exam panic countdown](https://gradedelusion.tech/#countdown): PSLE, SEC and A-Level countdowns, switched on only when official dates are published.
 
 ## Content pages
 

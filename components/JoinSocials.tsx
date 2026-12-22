@@ -19,7 +19,7 @@ export default function JoinSocials() {
             id="socials-title"
             className="font-display text-[clamp(3rem,10vw,6rem)] uppercase leading-[0.84] tracking-tight"
           >
-            Join the
+            Join the{" "}
             <br />
             <span className="brush">delusion.</span>
           </h2>

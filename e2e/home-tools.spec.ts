@@ -96,9 +96,10 @@ test("home sections come in the agreed order, with two memes before Load more", 
   await open(page, "/");
   const ids = await page.locator("main > section[id]").evaluateAll((els) => els.map((el) => el.id));
   expect(ids).toEqual(["top", "tools", "feed", "community", "what", "about", "explore", "socials"]);
-  await expect(page.locator("#feed article")).toHaveCount(2);
+  const shown = page.locator("#feed article").filter({ visible: true });
+  await expect(shown).toHaveCount(2);
   await page.getByRole("button", { name: /Load more delusions/ }).click();
-  await expect(page.locator("#feed article")).toHaveCount(6);
+  await expect(shown).toHaveCount(6);
 });
 
 for (const path of ["/student-memes", "/blog", "/blog/last-minute-study-guide", "/privacy"]) {
